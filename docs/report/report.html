@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Messenger Chat System — Complete Project Documentation</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.3pt; line-height: 1.5; color: #1b2240; margin: 0; }
+h1 { font-size: 21pt; color: #0b1437; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 3px solid #4c6ef5; page-break-after: avoid; }
+h2 { font-size: 14pt; color: #233a9e; margin: 7mm 0 2mm; page-break-after: avoid; }
+h3 { font-size: 11.5pt; color: #0b1437; margin: 5mm 0 1.5mm; page-break-after: avoid; }
+p { margin: 0 0 2.6mm; }
+ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+.chapter { page-break-before: always; }
+code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #eef1fb; padding: 0 3px; border-radius: 3px; }
+pre { font-family: Consolas, "Courier New", monospace; font-size: 8.3pt; line-height: 1.38; background: #0f1a45; color: #e3e8ff; padding: 3mm 4mm; border-radius: 6px; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; margin: 0 0 3.5mm; }
+pre .c { color: #8fa6ff; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.3pt; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th { background: #16225a; color: #fff; text-align: left; padding: 5px 7px; font-weight: 600; }
+td { border-bottom: 1px solid #d8ddf0; padding: 4px 7px; vertical-align: top; }
+tr:nth-child(even) td { background: #f5f7fd; }
+.note { background: #eef3ff; border-left: 4px solid #4c6ef5; padding: 3mm 4mm; margin: 0 0 4mm; border-radius: 0 6px 6px 0; page-break-inside: avoid; }
+.warn { background: #fff6e5; border-left: 4px solid #f0a020; padding: 3mm 4mm; margin: 0 0 4mm; border-radius: 0 6px 6px 0; page-break-inside: avoid; }
+.ok { background: #e9f9f1; border-left: 4px solid #2bb673; padding: 3mm 4mm; margin: 0 0 4mm; border-radius: 0 6px 6px 0; page-break-inside: avoid; }
+.plain { font-size: 9pt; color: #55607f; font-style: italic; }
+img.shot { width: 100%; border: 1px solid #c9d0ea; border-radius: 6px; margin: 2mm 0 1mm; }
+.caption { font-size: 8.6pt; color: #55607f; text-align: center; margin-bottom: 4mm; }
+.grid2 { display: flex; gap: 5mm; }
+.grid2 > div { flex: 1; }
+.card { border: 1px solid #d3d9f0; border-radius: 8px; padding: 3mm 4mm; margin-bottom: 3mm; page-break-inside: avoid; }
+.card b.t { color: #233a9e; }
+.kpi { display: flex; gap: 4mm; margin: 3mm 0 5mm; }
+.kpi div { flex: 1; background: #0f1a45; color: #fff; border-radius: 8px; padding: 3mm; text-align: center; }
+.kpi b { display: block; font-size: 17pt; color: #ffd36b; }
+.kpi span { font-size: 8.4pt; color: #c6cff5; }
+/* cover */
+.cover { height: 257mm; background: linear-gradient(150deg, #1a2a7a 0%, #0b1437 70%); color: #fff; padding: 22mm 18mm; border-radius: 10px; position: relative; }
+.cover .tag { color: #9fb3ff; letter-spacing: 2px; font-weight: 700; font-size: 10pt; }
+.cover h1 { color: #fff; border: none; font-size: 34pt; line-height: 1.1; margin: 8mm 0 4mm; }
+.cover .sub { color: #8fa6ff; font-size: 15pt; font-weight: 600; }
+.cover .line { width: 30mm; height: 3px; background: #6c8cff; margin: 10mm 0; }
+.cover table { width: auto; color: #fff; font-size: 10pt; }
+.cover td { border: none; background: transparent !important; padding: 1.2mm 8mm 1.2mm 0; }
+.cover .foot { position: absolute; bottom: 20mm; left: 18mm; right: 18mm; color: #b9c4ee; font-size: 9pt; }
+/* architecture diagram */
+.layer { border-radius: 8px; padding: 3mm 4mm; margin-bottom: 2mm; color: #fff; page-break-inside: avoid; }
+.layer b { font-size: 10.5pt; }
+.layer span { display: inline-block; background: rgba(255,255,255,.16); border-radius: 4px; padding: 1px 6px; margin: 1.2mm 1.2mm 0 0; font-size: 8.6pt; font-family: Consolas, monospace; }
+.arrow { text-align: center; color: #4c6ef5; font-size: 13pt; line-height: 1; margin: -1mm 0 1mm; }
+.seq { font-family: Consolas, monospace; font-size: 8.4pt; background: #f5f7fd; border: 1px solid #d3d9f0; border-radius: 6px; padding: 3mm 4mm; white-space: pre; page-break-inside: avoid; margin-bottom: 4mm; line-height: 1.45; }
+.toc { columns: 2; column-gap: 8mm; font-size: 10pt; }
+.toc div { margin-bottom: 1.4mm; break-inside: avoid; }
+.toc b { color: #233a9e; display: inline-block; width: 7mm; }
+.step { display: flex; gap: 3mm; margin-bottom: 2.6mm; page-break-inside: avoid; }
+.step .n { flex: 0 0 8mm; height: 8mm; border-radius: 50%; background: #4c6ef5; color: #fff; font-weight: 700; text-align: center; line-height: 8mm; font-size: 9pt; }
+.step .b { flex: 1; }
+.step .b b { color: #0b1437; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<div class="cover">
+  <div class="tag">DSA (LAB) PROJECT · COMPLETE DOCUMENTATION</div>
+  <h1>Messenger Chat System</h1>
+  <div class="sub">Using C++, Qt &amp; Hand-Written Data Structures</div>
+  <div class="line"></div>
+  <p style="color:#d5dcff; max-width:150mm; font-size:11pt">
+    Everything about this project in one place: what was asked for, what was built, how every part
+    works, how it was built and tested step by step, how to run and present it, and what was
+    added beyond the original proposal.
+  </p>
+  <div class="line"></div>
+  <table>
+    <tr><td style="color:#9fb3ff">Department</td><td>Robotics &amp; Artificial Intelligence · BS-AI (3B)</td></tr>
+    <tr><td style="color:#9fb3ff">University</td><td>SZABIST University Islamabad</td></tr>
+    <tr><td style="color:#9fb3ff">Submitted to</td><td>Muhammad Waleed</td></tr>
+    <tr><td style="color:#9fb3ff">Team</td><td>Muhammad Shahrukh (25108202) · Muhammad Abdullah Amir (25108191)<br>
+      Rana Sheryaar Ahmad (25108205) · Ameer Abdullah (25108168)<br>
+      Mansoor Rehman (25108184) · Sultan Ali Babar (25108214)</td></tr>
+    <tr><td style="color:#9fb3ff">Build date</td><td>9 December 2026</td></tr>
+  </table>
+  <div class="foot">Language: C++17 · GUI: Qt 6.12 Widgets · Networking: Qt Network (TCP) · Build: CMake + Ninja · Compiler: GCC 16.2 (MSYS2 UCRT64)</div>
+</div>
+
+<!-- ============================================================ TOC -->
+<div class="chapter">
+<h1>Contents</h1>
+<div class="toc">
+  <div><b>1</b> Summary in plain words</div>
+  <div><b>2</b> The original proposal (what was asked)</div>
+  <div><b>3</b> What was delivered vs. the proposal</div>
+  <div><b>4</b> Improvements beyond the proposal</div>
+  <div><b>5</b> The complete build journey, step by step</div>
+  <div><b>6</b> User guide (how to use the app)</div>
+  <div><b>7</b> Running on two computers</div>
+  <div><b>8</b> System architecture</div>
+  <div><b>9</b> Folder and file inventory</div>
+  <div><b>10</b> Classes and responsibilities</div>
+  <div><b>11</b> Data structures in depth</div>
+  <div><b>12</b> Algorithms in depth</div>
+  <div><b>13</b> Object-oriented programming</div>
+  <div><b>14</b> Networking and protocol</div>
+  <div><b>15</b> Message lifecycle (end to end)</div>
+  <div><b>16</b> The undo engine</div>
+  <div><b>17</b> File handling and data formats</div>
+  <div><b>18</b> Security and validation</div>
+  <div><b>19</b> GUI design</div>
+  <div><b>20</b> Testing and results</div>
+  <div><b>21</b> Bugs found and fixed</div>
+  <div><b>22</b> Build, toolchain and deployment</div>
+  <div><b>23</b> Design decisions and trade-offs</div>
+  <div><b>24</b> Limitations and future work</div>
+  <div><b>25</b> Presentation and viva preparation</div>
+  <div><b>26</b> Glossary</div>
+  <div><b>A</b> Appendix: commands used</div>
+  <div><b>B</b> Appendix: GitHub upload status</div>
+</div>
+
+<h2>Project at a glance</h2>
+<div class="kpi">
+  <div><b>5,717</b><span>lines of C++ (src + tests)</span></div>
+  <div><b>38</b><span>source files</span></div>
+  <div><b>25+</b><span>classes / structures</span></div>
+  <div><b>130 + 4</b><span>unit checks + network tests, all passing</span></div>
+</div>
+<div class="kpi">
+  <div><b>3</b><span>hand-written data structures</span></div>
+  <div><b>2</b><span>algorithms (merge sort, linear search)</span></div>
+  <div><b>20</b><span>network packet types</span></div>
+  <div><b>6</b><span>prototype user accounts</span></div>
+</div>
+</div>
+
+<!-- ============================================================ 1 -->
+<div class="chapter">
+<h1>1. Summary in plain words</h1>
+<p><b>What it is.</b> A desktop chat program, like a very small WhatsApp, that runs on Windows. Two or more
+computers on the same Wi-Fi or LAN can send each other text messages that appear instantly. One computer
+"hosts" (acts as the server), and the others "join" it by typing its IP address.</p>
+<p><b>Why it exists.</b> It is the DSA (Lab) semester project. The goal is not to compete with real messengers
+but to show, in a real working program, how data structures and algorithms are used: a <b>doubly linked
+list</b> stores each conversation's history, a <b>stack</b> powers the Undo button, an <b>array</b> with <b>merge
+sort</b> orders the chat list, and <b>linear search</b> finds messages.</p>
+<p><b>What makes it special.</b> All the data structures are written by hand in C++ (no ready-made
+<code>std::list</code>, <code>std::vector</code> or <code>std::sort</code> inside the core). A built-in
+<b>"DSA Inspector"</b> panel shows those structures changing live while you chat: you can see the linked list's
+nodes, walk through them with prev/next buttons, watch the undo stack grow and shrink, and read a log of every
+operation with its cost.</p>
+<p><b>What you can do in it.</b> Log in, chat, edit or delete your own messages, undo those actions, search
+messages by word or by sender, sort conversations, see who is online or typing, see when your message is
+delivered and read, view activity reports, save a conversation to a text file, and read your old messages even
+when the host computer is switched off.</p>
+<div class="ok"><b>Status:</b> complete, built, tested (all automated tests pass) and packaged as a ready-to-run
+folder that works on any Windows 10/11 PC without installing anything.</div>
+
+<h2>Who should read which part</h2>
+<table>
+<tr><th>If you want to…</th><th>Read</th></tr>
+<tr><td>Understand the project quickly / present it</td><td>Sections 1–4, 6, 7, 25</td></tr>
+<tr><td>Explain the DSA part to the teacher</td><td>Sections 11, 12, 16, 20</td></tr>
+<tr><td>Explain OOP</td><td>Section 13</td></tr>
+<tr><td>Explain how two computers talk</td><td>Sections 14, 15</td></tr>
+<tr><td>Build it yourself or change the code</td><td>Sections 8–10, 22, Appendix A</td></tr>
+<tr><td>Know exactly how it was made</td><td>Section 5</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 2 -->
+<div class="chapter">
+<h1>2. The original proposal (what was asked)</h1>
+<p>The work started from two documents written by the team: the <b>Project Proposal (Word/PDF, 13 pages)</b>
+and the <b>presentation slides (17 slides)</b>, both submitted 22 October 2026. Their key points:</p>
+<h3>Objectives</h3>
+<ul>
+<li>An easy-to-use graphical interface (GUI).</li>
+<li>Login with predefined prototype IDs such as USER101 and USER102, with passwords.</li>
+<li>Two computers on the same local network send and receive messages (client-server, TCP sockets).</li>
+<li>A <b>doubly linked list</b> for chat history; a <b>stack</b> for undo; <b>arrays</b>; <b>linear search</b>; <b>merge sort</b>.</li>
+<li>OOP: encapsulation, inheritance, polymorphism, abstraction.</li>
+<li>Save and load chat data with C++ file handling.</li>
+</ul>
+<h3>Functional requirements (proposal section 5)</h3>
+<table>
+<tr><th>#</th><th>Requirement</th></tr>
+<tr><td>5.1</td><td>Login: accept ID + password, validate, show profile and conversations, prevent editing/deleting others' messages.</td></tr>
+<tr><td>5.2</td><td>Network: one PC hosts, another connects by IP and port, send/receive without restart, handle connection failures.</td></tr>
+<tr><td>5.3</td><td>Messages: send/receive, unique ID per message, edit and delete own messages, update the conversation.</td></tr>
+<tr><td>5.4</td><td>Undo: stack of actions, undo most recent, restore edited text, restore deleted message, reverse a send.</td></tr>
+<tr><td>5.5</td><td>Chat history: display, navigate previous messages, keep order, save and reload with files.</td></tr>
+<tr><td>5.6</td><td>Search and sort: by keyword or sender, show results, sort conversations by latest message time.</td></tr>
+<tr><td>5.7</td><td>Reports: total messages per conversation, search results, sender/recipient/timestamp information.</td></tr>
+</table>
+<h3>Proposed classes (proposal section 6.1)</h3>
+<p>User, Message, TextMessage, Conversation, Node, DoublyLinkedList, Stack, MessengerApp, NetworkHandler, FileHandler.</p>
+<h3>Proposed technologies (section 8.1)</h3>
+<p>C++, Qt Widgets, Qt Network with TCP sockets, C++ file handling, custom doubly linked list / stack / arrays,
+linear search, merge sort, linked-list traversal.</p>
+<h3>Stated boundaries</h3>
+<p>LAN only; text only; no voice/video, files or group chat; predefined accounts instead of registration; no
+cloud and no advanced security.</p>
+<div class="note">The instruction given was: <i>"I want to create this one for me but you can improvise this project and
+make the best out of it."</i> So every proposal item was built exactly as described, and then extra features
+were added where they make the project stronger without breaking its scope.</div>
+</div>
+
+<!-- ============================================================ 3 -->
+<div class="chapter">
+<h1>3. What was delivered vs. the proposal</h1>
+<p>Every single requirement from the proposal, and where it lives:</p>
+<table>
+<tr><th style="width:32%">Proposal item</th><th style="width:10%">Status</th><th>How / where it is implemented</th></tr>
+<tr><td>GUI</td><td>Done</td><td>Qt Widgets: login window, main chat window, reports window, DSA Inspector (<code>src/gui/</code>).</td></tr>
+<tr><td>Login with USER101… + password</td><td>Done</td><td>6 accounts USER101–USER106. Passwords stored <b>salted and SHA-256 hashed</b> in <code>data/users.dat</code>; checked by the server.</td></tr>
+<tr><td>Show profile + conversations after login</td><td>Done</td><td>Profile header (avatar, name, ID) and conversation list fill from the server's <code>welcome</code> packet.</td></tr>
+<tr><td>Prevent editing/deleting others' messages</td><td>Done</td><td>Checked twice: by the client (buttons disabled) and by the server (rejects the request even from a hacked client). Tested.</td></tr>
+<tr><td>One PC hosts, other connects by IP + port</td><td>Done</td><td>"Host on this PC" / "Join a host" on the login screen; default port 5050. Also a separate headless server program.</td></tr>
+<tr><td>Real-time receive without restart</td><td>Done</td><td>TCP socket with Qt's event loop; messages appear instantly.</td></tr>
+<tr><td>Handle connection failures + notify</td><td>Done</td><td>Red banner, status bar, 5-second connect timeout, heartbeat, <b>automatic reconnect</b>.</td></tr>
+<tr><td>Unique ID per message</td><td>Done</td><td>The server assigns a growing (monotonic) ID and timestamp to every message.</td></tr>
+<tr><td>Edit own messages</td><td>Done</td><td>Edit button, F2, double-click, right-click, or ↑ key for the last message.</td></tr>
+<tr><td>Delete own messages</td><td>Done</td><td>Delete button, Del key, right-click.</td></tr>
+<tr><td>Undo stack: edit, delete, send</td><td>Done</td><td>Hand-written <code>Stack&lt;UndoAction&gt;</code>; undo restores old text, restores a deleted message <b>in its original position</b>, or retracts a sent message.</td></tr>
+<tr><td>Doubly linked list for history</td><td>Done</td><td><code>DoublyLinkedList&lt;MessagePtr&gt;</code> inside each <code>Conversation</code>.</td></tr>
+<tr><td>Navigate previous messages</td><td>Done</td><td>Scroll the chat, and the Inspector's Head / prev / next / Tail buttons walk the list node by node.</td></tr>
+<tr><td>Keep message order</td><td>Done</td><td>List is kept sorted by message ID (sorted insert).</td></tr>
+<tr><td>Save + reload with files</td><td>Done</td><td><code>FileHandler</code> with <code>std::fstream</code>; saved within 0.4 s of each change; loaded at startup.</td></tr>
+<tr><td>Search by keyword or sender</td><td>Done</td><td>Linear search over the linked list(s); "This chat" or "All chats"; click a result to jump to it.</td></tr>
+<tr><td>Sort conversations by latest message</td><td>Done</td><td>Merge sort over an array of conversation pointers (plus "by name" and "by message count").</td></tr>
+<tr><td>Arrays</td><td>Done</td><td>Hand-written <code>DynamicArray&lt;T&gt;</code> used for conversations, search hits, word counts, users.</td></tr>
+<tr><td>Reports</td><td>Done</td><td>Reports window: totals, sent/received, per-conversation table with first/latest timestamps, hour chart, top words.</td></tr>
+<tr><td>Encapsulation / inheritance / polymorphism / abstraction</td><td>Done</td><td>Abstract <code>Message</code> → <code>TextMessage</code>, <code>SystemMessage</code>; private data with validated setters; virtual <code>display()</code>, <code>clone()</code>.</td></tr>
+<tr><td>All 10 proposed classes</td><td>Done</td><td>All present with the same names (see section 10), plus 8 supporting classes.</td></tr>
+<tr><td>Data validation</td><td>Done</td><td>Input, message length (1–2000 chars), IDs, network packets (size, types, fields) and loaded files are all validated.</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 4 -->
+<div class="chapter">
+<h1>4. Improvements beyond the proposal</h1>
+<p>Because the brief said to "improvise and make the best out of it", these were added. Several of them come
+from the proposal's own "Future Enhancements" list (section 11).</p>
+<div class="card"><b class="t">DSA Inspector panel (the biggest addition).</b> A side panel that makes the data structures visible:
+the current chat's linked list drawn as <code>NULL ← [#1] ⇄ [#2] ⇄ … → NULL</code> with size, head and tail;
+buttons to walk the list (Head, prev, next, Tail) showing each node's prev/next pointers; the undo stack
+listed top-first with its capacity; and a live operation log such as
+<i>"DLL.insertSorted #42: walked back 0 node(s) → O(1) tail append"</i> or
+<i>"mergeSort 5 conversations by latest activity: 6 comparisons"</i>. This turns the demo into a live DSA lesson.</div>
+<div class="card"><b class="t">Delivery and read receipts.</b> ✓ = reached the server, ✓✓ = delivered to the other person, blue ✓✓ = they opened the chat. (Proposal future item: "message delivery and read indicators".)</div>
+<div class="card"><b class="t">Online status and "typing…".</b> Green dot for online contacts; "typing…" appears while the other person types. (Proposal future item: "online status and notifications".)</div>
+<div class="card"><b class="t">Automatic reconnect + heartbeat.</b> If the network drops, the app keeps retrying and comes back by itself. A ping every 10 s detects a dead link even when Windows reports no error (pulled cable, sleeping laptop).</div>
+<div class="card"><b class="t">Offline mode.</b> Each user's history is cached on their own PC. If the host is off, you can still open and read/search your history (password-protected); it goes live when the host returns.</div>
+<div class="card"><b class="t">Host from inside the app.</b> No separate server needed: pick "Host on this PC". A headless <code>messenger_server.exe</code> is also included for a PC where nobody chats.</div>
+<div class="card"><b class="t">Undo restores into the original position.</b> A deleted message comes back exactly where it was (sorted insert into the middle of the linked list), not at the end.</div>
+<div class="card"><b class="t">Extra sort options.</b> Latest activity (proposal), plus by name and by message count. (Proposal future item: "more advanced sorting options".)</div>
+<div class="card"><b class="t">Richer reports.</b> Summary cards, per-conversation table, messages-by-hour bar chart, and most-used words (built with linear search + merge sort).</div>
+<div class="card"><b class="t">Quality-of-life.</b> Day separators (Today / Yesterday / date), unread badges, search-result highlighting with jump-to-message, right-click menu (copy, edit, delete, message info), ↑ to edit your last message, keyboard shortcuts, toast notifications, "Save chat" transcript export, remembered login settings.</div>
+<div class="card"><b class="t">One session per account.</b> Logging in as the same user elsewhere cleanly signs out the older window.</div>
+<div class="card"><b class="t">Secure-ish passwords.</b> Passwords are never stored in plain text: random salt + SHA-256 hash.</div>
+<div class="card"><b class="t">Automated tests.</b> 130 unit checks for the data structures and files, and a full network test with a real server and real clients.</div>
+<div class="card"><b class="t">Modern dark theme.</b> Navy and blue colours matching the team's presentation slides; chat bubbles; avatars with initials.</div>
+</div>
+
+<!-- ============================================================ 5 -->
+<div class="chapter">
+<h1>5. The complete build journey, step by step</h1>
+<p>This is the full, honest record of everything that was done to create the project, in order, including the
+problems that came up and how each was solved.</p>
+
+<h2>Phase 1 — Understanding the task</h2>
+<div class="step"><div class="n">1</div><div class="b"><b>Read both documents.</b> The 17-slide presentation (<i>Messenger_Chat_System.pdf</i>) and the 13-page proposal (<i>DOC-20261021-WA0016.pdf</i>) were read page by page. Every objective, requirement, class name, technology and boundary was noted (summarised in section 2).</div></div>
+<div class="step"><div class="n">2</div><div class="b"><b>Checked the computer.</b> The PC had Windows 11 Pro, Python 3.12, git and winget, but <b>no C++ compiler, no CMake and no Qt</b>. Drive C: had only 14 GB free; drive D: had 119 GB.</div></div>
+<div class="step"><div class="n">3</div><div class="b"><b>Asked permission before installing anything.</b> The plan (MSYS2 + GCC + CMake + Ninja + Qt 6, about 1.5 GB, all on drive D:) was explained and approved: "Yes, install to D:".</div></div>
+
+<h2>Phase 2 — Installing the toolchain</h2>
+<div class="step"><div class="n">4</div><div class="b"><b>Downloaded MSYS2</b> (the official base archive, 43 MB) from github.com/msys2. Its Windows digital signature was checked: <b>Valid</b>.</div></div>
+<div class="step"><div class="n">5</div><div class="b"><b>Extracted it to <code>D:\msys64</code></b> and initialised its package manager (pacman keyring, full system update).</div></div>
+<div class="step"><div class="n">6</div><div class="b"><b>First package install failed.</b> The download servers (mirrors) reset connections and timed out: "Connection reset by peer", "Operation too slow". Nothing was installed.</div></div>
+<div class="step"><div class="n">7</div><div class="b"><b>Fixed with a retry script.</b> A script retried up to 6 times with download timeouts disabled, reusing already-downloaded files. It succeeded: <b>GCC 16.2.0, CMake 4.5.1, Ninja 1.13.2, Qt 6.12.1</b> (qt6-base + qt6-tools) were installed.</div></div>
+
+<h2>Phase 3 — Designing</h2>
+<div class="step"><div class="n">8</div><div class="b"><b>Chose the architecture</b> (section 8): a pure-C++ core with no Qt (so the DSA part is clearly separate and testable), a networking layer, a coordinator (<code>MessengerApp</code>) and a GUI layer. The server is the single source of truth: it assigns IDs and timestamps and enforces ownership.</div></div>
+<div class="step"><div class="n">9</div><div class="b"><b>Designed the protocol</b> (one JSON object per line over TCP) and the undo design (actions are pushed onto the stack only after the server confirms them, so the stack can never disagree with reality).</div></div>
+
+<h2>Phase 4 — Writing the code (in this order)</h2>
+<div class="step"><div class="n">10</div><div class="b"><b>Core data structures:</b> <code>DoublyLinkedList.h</code> (Node + list), <code>Stack.h</code>, <code>DynamicArray.h</code> (with merge sort and linear search).</div></div>
+<div class="step"><div class="n">11</div><div class="b"><b>Model classes:</b> <code>Message</code> (abstract) / <code>TextMessage</code> / <code>SystemMessage</code>, <code>User</code>, <code>Conversation</code>, <code>ChatStore</code>, <code>UndoAction</code>, <code>FileHandler</code>, <code>Reports</code>.</div></div>
+<div class="step"><div class="n">12</div><div class="b"><b>Networking:</b> <code>Protocol</code> (packet names, JSON conversion, validation), <code>ChatServer</code> (host), <code>NetworkHandler</code> (client socket with timeout and heartbeat).</div></div>
+<div class="step"><div class="n">13</div><div class="b"><b>Coordinator:</b> <code>MessengerApp</code> — login, reconnect, packets, undo, search, sort, cache, operation log. During review, two reconnect edge cases were found and fixed before compiling (a failed login could be reported twice, and being "kicked" could trigger an unwanted reconnect).</div></div>
+<div class="step"><div class="n">14</div><div class="b"><b>GUI:</b> theme, chat-bubble and conversation-list painters (delegates), login dialog, DSA Inspector, reports dialog, main window, <code>main.cpp</code>, and the headless <code>server_main.cpp</code>.</div></div>
+<div class="step"><div class="n">15</div><div class="b"><b>Build file and tests:</b> <code>CMakeLists.txt</code>, <code>test_core.cpp</code> (unit tests), <code>test_network.cpp</code> (integration tests).</div></div>
+<div class="step"><div class="n">16</div><div class="b"><b>Pre-compile review</b> found and fixed: missing <code>#include</code>s, risky <code>QString::arg</code> calls with plain C strings, Ctrl+Z being swallowed by the text box instead of reaching Undo, and a possible crash from rebuilding the chat list inside its own selection signal.</div></div>
+
+<h2>Phase 5 — Building and testing</h2>
+<div class="step"><div class="n">17</div><div class="b"><b>First build: zero errors.</b> Four programs were produced: <code>MessengerChatSystem.exe</code>, <code>messenger_server.exe</code>, <code>test_core.exe</code>, <code>test_network.exe</code>.</div></div>
+<div class="step"><div class="n">18</div><div class="b"><b>Unit tests: 130 passed, 0 failed.</b></div></div>
+<div class="step"><div class="n">19</div><div class="b"><b>Network test found two real problems</b> (details in section 21): a timing-dependent test, and a <b>crash on shutdown</b> that would also have affected the real app on exit. Both were fixed.</div></div>
+<div class="step"><div class="n">20</div><div class="b"><b>Network test: 4/4 passed</b>, then run 3 more times to make sure it is stable (all passed), and via CTest: "100% tests passed out of 2".</div></div>
+
+<h2>Phase 6 — Testing the real GUI</h2>
+<div class="step"><div class="n">21</div><div class="b"><b>Started the headless server</b> on port 5051 with a separate test data folder, then a small Python script logged in as four users and sent 11 realistic messages (about linked lists, merge sort, the demo day) to create a believable conversation.</div></div>
+<div class="step"><div class="n">22</div><div class="b"><b>Opened two real app windows</b> (USER101 and USER102) and captured screenshots automatically. Verified: bubbles, ticks (read = blue), online dot, presence notices, conversation sorting, Inspector chain, Reports.</div></div>
+<div class="step"><div class="n">23</div><div class="b"><b>Polished</b> two things seen in the screenshots: the operation log repeated identical lines (now each distinct result is logged once), and the Reports table cut off its last row (now sized to fit all rows).</div></div>
+
+<h2>Phase 7 — Packaging and documentation</h2>
+<div class="step"><div class="n">24</div><div class="b"><b>Packaged <code>dist/</code></b> (85 MB, 42 items) with <code>windeployqt6</code>, plus a script that copied every MinGW runtime DLL the program needs.</div></div>
+<div class="step"><div class="n">25</div><div class="b"><b>Proved it is standalone:</b> ran <code>dist\MessengerChatSystem.exe</code> with a PATH containing only Windows folders. It logged in and worked, exactly as on a lab PC.</div></div>
+<div class="step"><div class="n">26</div><div class="b"><b>Wrote README.md</b> (features, accounts, two-PC guide, build steps, structure, complexity table, protocol, shortcuts) and saved screenshots to <code>docs/screenshots/</code>.</div></div>
+
+<h2>Phase 8 — GitHub and this document</h2>
+<div class="step"><div class="n">27</div><div class="b"><b>Prepared GitHub upload:</b> decisions confirmed (public repository, GitHub CLI, private no-reply email for commits), GitHub CLI 2.106.1 installed via winget, git repository initialised on branch <code>main</code> with 44 files staged (build outputs, <code>dist/</code> and data files excluded by <code>.gitignore</code>). The one-time GitHub sign-in must be completed by the account owner (Appendix B).</div></div>
+<div class="step"><div class="n">28</div><div class="b"><b>Wrote this document</b> as HTML and printed it to PDF.</div></div>
+</div>
+
+<!-- ============================================================ 6 -->
+<div class="chapter">
+<h1>6. User guide (how to use the app)</h1>
+<h2>6.1 Logging in</h2>
+<ol>
+<li>Open <code>MessengerChatSystem.exe</code>.</li>
+<li>Pick a <b>User ID</b> (USER101–USER106) and type its <b>password</b>.</li>
+<li>Choose a <b>Mode</b>: <b>Host on this PC</b> (this computer becomes the server) or <b>Join a host</b> (type the host's IP address).</li>
+<li>Port stays <b>5050</b> unless you change it on both PCs. Click <b>Log in</b>.</li>
+</ol>
+<table>
+<tr><th>User ID</th><th>Name</th><th>Password</th></tr>
+<tr><td>USER101</td><td>Mansoor Rehman</td><td>pass101</td></tr>
+<tr><td>USER102</td><td>Muhammad Shahrukh</td><td>pass102</td></tr>
+<tr><td>USER103</td><td>Abdullah Amir</td><td>pass103</td></tr>
+<tr><td>USER104</td><td>Sheryaar Ahmad</td><td>pass104</td></tr>
+<tr><td>USER105</td><td>Ameer Abdullah</td><td>pass105</td></tr>
+<tr><td>USER106</td><td>Sultan Ali Babar</td><td>pass106</td></tr>
+</table>
+<p>If the host can't be reached but this PC has your saved history, the app offers to open it <b>offline</b> (read-only) and keeps trying to reconnect.</p>
+
+<h2>6.2 The main window</h2>
+<img class="shot" src="../screenshots/chat-user101.png">
+<div class="caption">Main window for USER101: chats on the left, conversation in the middle, DSA Inspector on the right.</div>
+<table>
+<tr><th>Area</th><th>What it does</th></tr>
+<tr><td>Profile (top left)</td><td>Your avatar, name and ID; "hosting" if this PC is the server.</td></tr>
+<tr><td>Search box</td><td>Type a word. Choose "By keyword" or "By sender" (an ID like USER102 or a name like "Shahrukh"), and "All chats" or "This chat". Click a result to jump to it (it flashes yellow).</td></tr>
+<tr><td>Chats list</td><td>Everyone you can talk to, with last message, time, unread badge, green dot if online, "typing…".</td></tr>
+<tr><td>Sort</td><td>Latest activity / Name / Message count (merge sort).</td></tr>
+<tr><td>Chat header</td><td>Who you are talking to, online/offline/typing, buttons for Save chat, Reports, DSA Inspector.</td></tr>
+<tr><td>Messages</td><td>Your messages on the right (blue), theirs on the left. Ticks: ✓ sent, ✓✓ delivered, blue ✓✓ read. "edited" if changed. Hover for full details.</td></tr>
+<tr><td>Composer</td><td>Type and press Enter (or Send). Press ↑ in an empty box to edit your last message.</td></tr>
+<tr><td>Edit / Delete / Undo</td><td>Select one of your messages first. Undo reverses your last send, edit or delete.</td></tr>
+<tr><td>Status bar</td><td>Green/yellow/red dot with connection state; when hosting, the IP others should join.</td></tr>
+</table>
+
+<h2>6.3 Everyday actions</h2>
+<table>
+<tr><th>To…</th><th>Do this</th></tr>
+<tr><td>Send</td><td>Type, press <b>Enter</b>.</td></tr>
+<tr><td>Edit</td><td>Select your message → <b>Edit</b> (or F2, double-click, right-click → Edit). Change text → Enter. Esc cancels.</td></tr>
+<tr><td>Delete</td><td>Select your message → <b>Delete</b> (or Del key). A toast says "Ctrl+Z to undo".</td></tr>
+<tr><td>Undo</td><td><b>Undo</b> button or <b>Ctrl+Z</b>. Hover the button to see what will be undone.</td></tr>
+<tr><td>Search</td><td><b>Ctrl+F</b>, type, click a result.</td></tr>
+<tr><td>See reports</td><td><b>Ctrl+R</b> or the Reports button.</td></tr>
+<tr><td>Save a conversation</td><td><b>Ctrl+S</b> or Save chat → choose a .txt file.</td></tr>
+<tr><td>Show/hide the Inspector</td><td><b>Ctrl+I</b> or the DSA Inspector button.</td></tr>
+<tr><td>Message details</td><td>Right-click → Message info (ID, sender, recipient, time, status, length, type).</td></tr>
+<tr><td>Log out / exit</td><td>File → Log out / Exit.</td></tr>
+</table>
+
+<h2>6.4 Reports window</h2>
+<img class="shot" src="../screenshots/reports.png" style="width:78%; display:block; margin:0 auto">
+<div class="caption">Reports: totals, per-conversation table (merge-sorted), hour chart and most-used words.</div>
+</div>
+
+<!-- ============================================================ 7 -->
+<div class="chapter">
+<h1>7. Running on two computers</h1>
+<ol>
+<li>Copy the <code>dist</code> folder (or the release zip) to both PCs. No installation needed.</li>
+<li>Connect both PCs to the <b>same Wi-Fi or LAN</b>.</li>
+<li><b>PC 1:</b> open the app → <b>Host on this PC</b> → log in (e.g. USER101). The login screen and status bar show its IP, e.g. <code>192.168.1.20</code>.</li>
+<li>When Windows Firewall asks, click <b>Allow access</b> (Private networks).</li>
+<li><b>PC 2:</b> open the app → <b>Join a host</b> → type that IP, port 5050 → log in as another user (e.g. USER102).</li>
+<li>Chat. Both see each other online.</li>
+</ol>
+<h2>Troubleshooting</h2>
+<table>
+<tr><th>Problem</th><th>Cause</th><th>Fix</th></tr>
+<tr><td>"Connection timed out"</td><td>Firewall on the host, wrong IP, or different networks</td><td>Allow the app in Windows Defender Firewall (Private); check the IP in Help → Connection info; same Wi-Fi.</td></tr>
+<tr><td>Works on one PC but not two</td><td>University/public Wi-Fi blocks device-to-device traffic ("client isolation")</td><td>Use a phone hotspot or a home router.</td></tr>
+<tr><td>"Could not start the server on port 5050"</td><td>Another copy is already hosting</td><td>Close it, or choose a different port on both PCs.</td></tr>
+<tr><td>"Invalid user ID or password"</td><td>Typo</td><td>Passwords are pass101 … pass106.</td></tr>
+<tr><td>"You logged in from another window"</td><td>Same account opened twice</td><td>Each person should use a different account.</td></tr>
+</table>
+<h2>Testing alone on one PC</h2>
+<p>Open the app twice. Window 1: Host. Window 2: Join <code>127.0.0.1</code>. Or from PowerShell in the app folder:</p>
+<pre>.\MessengerChatSystem.exe --user USER101 --password pass101 --host --auto
+.\MessengerChatSystem.exe --user USER102 --password pass102 --join 127.0.0.1 --auto</pre>
+<p>Other command-line options: <code>--port</code>, <code>--open USER102</code> (open a chat after login), <code>--snapshot file.png</code>, <code>--snapshot-reports file.png</code>, <code>--snapshot-delay ms</code>, <code>--quit-after-snapshot</code> (used to make the screenshots in this document).</p>
+<h2>Headless server</h2>
+<pre>.\messenger_server.exe --port 5050 --data D:\chatdata</pre>
+<p>Runs the server with no window (Ctrl+C to stop). Every app then chooses "Join a host".</p>
+</div>
+
+<!-- ============================================================ 8 -->
+<div class="chapter">
+<h1>8. System architecture</h1>
+<p>The proposal described three layers (presentation, application logic, data and network). The implementation
+follows that, with the data structures kept in their own pure-C++ layer:</p>
+<div class="layer" style="background:#4c6ef5"><b>Presentation layer — Qt Widgets</b> (<code>src/gui/</code>)<br>
+<span>LoginDialog</span><span>MainWindow</span><span>InspectorPanel</span><span>ReportsDialog</span><span>MessageDelegate</span><span>ConversationDelegate</span><span>Theme</span></div>
+<div class="arrow">▼ calls methods · ▲ receives signals</div>
+<div class="layer" style="background:#3550c8"><b>Application logic — coordinator</b> (<code>src/app/</code>)<br>
+<span>MessengerApp</span> login · reconnect · send/edit/delete · undo · search · sort · reports · offline cache · operation log</div>
+<div class="arrow">▼ ▲</div>
+<div class="grid2">
+<div class="layer" style="background:#233a9e"><b>Network layer — Qt Network</b> (<code>src/net/</code>)<br>
+<span>NetworkHandler</span><span>ChatServer</span><span>Protocol</span></div>
+<div class="layer" style="background:#16225a"><b>Core / data layer — pure C++17</b> (<code>src/core/</code>)<br>
+<span>DoublyLinkedList</span><span>Node</span><span>Stack</span><span>DynamicArray</span><span>Message</span><span>TextMessage</span><span>SystemMessage</span><span>User</span><span>Conversation</span><span>ChatStore</span><span>UndoAction</span><span>FileHandler</span><span>Reports</span></div>
+</div>
+<div class="arrow">▼</div>
+<div class="layer" style="background:#0b1437"><b>Disk</b> — <code>data/users.dat</code> · <code>data/server_store.dat</code> · <code>data/cache_USER1xx.dat</code> · exported <code>.txt</code> transcripts</div>
+
+<h2>Client-server topology</h2>
+<div class="seq">   PC 1 (host)                                   PC 2 (client)
+ ┌────────────────────────────┐                 ┌──────────────────────────┐
+ │ MessengerChatSystem.exe    │                 │ MessengerChatSystem.exe  │
+ │  ┌──────────────┐          │   TCP :5050     │  ┌────────────────────┐  │
+ │  │ ChatServer   │◄─────────┼─────────────────┼──┤ NetworkHandler     │  │
+ │  │ (source of   │          │  JSON lines     │  └────────┬───────────┘  │
+ │  │  truth, disk)│◄──┐      │                 │     MessengerApp        │
+ │  └──────────────┘   │127.0.0.1               │     ChatStore (mirror)  │
+ │  NetworkHandler ────┘      │                 │     Stack (undo)        │
+ │  MessengerApp + GUI        │                 │     GUI                 │
+ └────────────────────────────┘                 └──────────────────────────┘</div>
+<p>The host PC runs the server <i>and</i> a normal client that connects to itself on 127.0.0.1, so both users
+use exactly the same code path. More than two computers can join; the server routes each message only to its
+recipient.</p>
+<h2>Why this shape</h2>
+<ul>
+<li><b>Core has no Qt.</b> The DSA part is plain C++, easy to show to the teacher and test on its own.</li>
+<li><b>Server is the source of truth.</b> It hands out IDs and timestamps, so IDs are unique and ordered across machines; it checks ownership, so a modified client cannot delete other people's messages.</li>
+<li><b>GUI only talks to MessengerApp.</b> Screens never touch sockets or files directly (proposal challenge 10.7: "GUI will communicate with the application logic through clearly defined methods").</li>
+</ul>
+</div>
+
+<!-- ============================================================ 9 -->
+<div class="chapter">
+<h1>9. Folder and file inventory</h1>
+<pre>messenger-chat-system/
+├── CMakeLists.txt            build definition (Qt project file)
+├── README.md                 project guide
+├── .gitignore                excludes build/, dist/, data/
+├── src/
+│   ├── core/                 pure C++ — data structures and model
+│   ├── net/                  networking
+│   ├── app/                  coordinator
+│   ├── gui/                  Qt screens
+│   ├── main.cpp              desktop app entry point
+│   └── server_main.cpp       headless server entry point
+├── tests/                    unit + integration tests
+├── docs/screenshots/         images used in README and this report
+├── build/                    compiled output (not in git)
+└── dist/                     ready-to-run Windows folder (not in git)</pre>
+<table>
+<tr><th>File</th><th>Lines</th><th>Purpose</th></tr>
+<tr><td colspan="3"><b>src/core — data structures and model (no Qt)</b></td></tr>
+<tr><td>DoublyLinkedList.h</td><td>166</td><td>Node&lt;T&gt; and DoublyLinkedList&lt;T&gt;: pushBack/Front, insertAfter, insertSorted, removeNode, findFirst/findLast, forward/backward traversal, scan counter.</td></tr>
+<tr><td>Stack.h</td><td>85</td><td>Linked LIFO stack: push, pop, peek, capacity limit (drops oldest), top-to-bottom visit.</td></tr>
+<tr><td>DynamicArray.h</td><td>126</td><td>Growable array (doubling), removeAt; merge sort (stable, counts comparisons); linear search.</td></tr>
+<tr><td>Message.h / .cpp</td><td>98 / 90</td><td>Abstract Message; TextMessage; SystemMessage; validation; factory; time helpers.</td></tr>
+<tr><td>User.h</td><td>53</td><td>Prototype account: ID, name, salt, hash, online flag, ID format check.</td></tr>
+<tr><td>Conversation.h / .cpp</td><td>55 / 69</td><td>One chat; its linked list; add/find/remove; linear search; unread count.</td></tr>
+<tr><td>ChatStore.h / .cpp</td><td>61 / 91</td><td>All conversations; message lookup; merge-sort of conversations; cross-chat search.</td></tr>
+<tr><td>UndoAction.h</td><td>51</td><td>Undo record: type, message ID, peer, old text, deleted-message snapshot.</td></tr>
+<tr><td>FileHandler.h / .cpp</td><td>63 / 256</td><td>Save/load store and users with std::fstream; escaping; atomic save; transcript export.</td></tr>
+<tr><td>Reports.h / .cpp</td><td>45 / 88</td><td>Statistics: totals, per-conversation, hour histogram, top words.</td></tr>
+<tr><td colspan="3"><b>src/net — networking (Qt Network)</b></td></tr>
+<tr><td>Protocol.h / .cpp</td><td>54 / 65</td><td>Packet type names, JSON encode/decode, Message ↔ JSON with validation.</td></tr>
+<tr><td>ChatServer.h / .cpp</td><td>82 / 378</td><td>TCP server: login, IDs, routing, ownership checks, receipts, presence, typing, persistence.</td></tr>
+<tr><td>NetworkHandler.h / .cpp</td><td>46 / 119</td><td>Client socket: connect with timeout, line framing, heartbeat, clean teardown.</td></tr>
+<tr><td colspan="3"><b>src/app, src/gui, entry points</b></td></tr>
+<tr><td>MessengerApp.h / .cpp</td><td>158 / 670</td><td>Coordinator: session, packets, actions, undo, search, sort, cache, operation log.</td></tr>
+<tr><td>MainWindow.h / .cpp</td><td>122 / 850</td><td>Main chat window, menus, shortcuts, search panel, edit mode, toasts.</td></tr>
+<tr><td>LoginDialog.h / .cpp</td><td>44 / 236</td><td>Login screen with host/join mode and offline option.</td></tr>
+<tr><td>InspectorPanel.h / .cpp</td><td>51 / 202</td><td>DSA Inspector: list chain, node walker, stack view, operation log.</td></tr>
+<tr><td>ReportsDialog.h / .cpp</td><td>16 / 166</td><td>Reports window with cards, table, bar chart, word list.</td></tr>
+<tr><td>ChatDelegates.h / .cpp</td><td>61 / 266</td><td>Custom painting of chat bubbles, day separators, conversation rows, avatars.</td></tr>
+<tr><td>Theme.h</td><td>102</td><td>Colours and the Qt style sheet.</td></tr>
+<tr><td>main.cpp</td><td>123</td><td>App start, palette, command-line options, login ↔ main window flow.</td></tr>
+<tr><td>server_main.cpp</td><td>51</td><td>Headless server program.</td></tr>
+<tr><td colspan="3"><b>tests</b></td></tr>
+<tr><td>test_core.cpp</td><td>289</td><td>130 unit checks for structures, algorithms, model, files.</td></tr>
+<tr><td>test_network.cpp</td><td>169</td><td>Real server + clients over TCP: full flow, reconnect, kick, offline cache.</td></tr>
+<tr><td>CMakeLists.txt</td><td>62</td><td>Libraries mcs_core, mcs_net; executables; tests.</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 10 -->
+<div class="chapter">
+<h1>10. Classes and responsibilities</h1>
+<h2>The 10 classes named in the proposal</h2>
+<table>
+<tr><th>Class</th><th>File</th><th>Responsibility</th><th>Key members</th></tr>
+<tr><td><b>User</b></td><td>core/User.h</td><td>A prototype account.</td><td>id, displayName, salt, passwordHash, online; isValidId()</td></tr>
+<tr><td><b>Message</b></td><td>core/Message.h</td><td>Abstract base: common data and behaviour of every message.</td><td>id, sender, recipient, content, timestamp, editedAt, status; pure virtual kind(), display(), clone()</td></tr>
+<tr><td><b>TextMessage</b></td><td>core/Message.h</td><td>A normal text message with its own display.</td><td>display() → "[12:30] USER101: hello (edited)"</td></tr>
+<tr><td><b>Conversation</b></td><td>core/Conversation.h</td><td>Chat between two users and its history.</td><td>DoublyLinkedList&lt;MessagePtr&gt;, add, find, remove, search, lastActivity, unread</td></tr>
+<tr><td><b>Node</b></td><td>core/DoublyLinkedList.h</td><td>One message plus prev/next links.</td><td>data, prev, next</td></tr>
+<tr><td><b>DoublyLinkedList</b></td><td>core/DoublyLinkedList.h</td><td>Insert, delete, traverse, search.</td><td>head, tail, size; pushBack, insertSorted, removeNode, findFirst/Last, forEach/Reverse</td></tr>
+<tr><td><b>Stack</b></td><td>core/Stack.h</td><td>Undo records, LIFO.</td><td>push, pop, peek, size, capacity</td></tr>
+<tr><td><b>MessengerApp</b></td><td>app/MessengerApp.h</td><td>Connects the GUI to the logic.</td><td>login, sendMessage, editMessage, deleteMessage, undo, search, sortedPeers, report, exportConversation</td></tr>
+<tr><td><b>NetworkHandler</b></td><td>net/NetworkHandler.h</td><td>Client-side communication.</td><td>connectTo, send, heartbeat; signals connected / disconnected / packetReceived</td></tr>
+<tr><td><b>FileHandler</b></td><td>core/FileHandler.h</td><td>Saves and loads data.</td><td>saveStore, loadStore, saveUsers, loadUsers, exportConversation</td></tr>
+</table>
+<h2>Supporting classes added</h2>
+<table>
+<tr><th>Class</th><th>Why it was needed</th></tr>
+<tr><td><b>SystemMessage</b></td><td>Second subclass of Message to show polymorphism properly (not editable, different display).</td></tr>
+<tr><td><b>ChatServer</b></td><td>The proposal's "server component" (section 8.2): accepts clients, validates, routes, saves.</td></tr>
+<tr><td><b>ChatStore</b></td><td>Holds all conversations; used by both the server and each client.</td></tr>
+<tr><td><b>DynamicArray</b></td><td>The proposal's "Array" structure (section 7.1 C) as a reusable class.</td></tr>
+<tr><td><b>UndoAction</b></td><td>The proposal's undo "record" (section 7.1 B): type, message ID, previous content, position info.</td></tr>
+<tr><td><b>Reports / UserReport</b></td><td>The proposal's report module (section 9.9).</td></tr>
+<tr><td><b>Protocol</b></td><td>One place for packet definitions and validation of network data.</td></tr>
+<tr><td><b>GUI classes</b></td><td>LoginDialog, MainWindow, InspectorPanel, ReportsDialog, MessageDelegate, ConversationDelegate.</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 11 -->
+<div class="chapter">
+<h1>11. Data structures in depth</h1>
+<p class="plain">Plain words: a data structure is a way of organising data in memory so certain operations are fast.</p>
+
+<h2>11.1 Doubly linked list (chat history)</h2>
+<p>Each conversation's messages are stored as a chain of <b>nodes</b>. Every node holds one message and two pointers:
+<code>prev</code> (the message before) and <code>next</code> (the message after). The list keeps <code>head</code>
+(first), <code>tail</code> (last) and <code>size</code>.</p>
+<div class="seq">  head                                                  tail
+   │                                                     │
+   ▼                                                     ▼
+ ┌─────┐  next  ┌─────┐  next  ┌─────┐  next  ┌─────┐
+ │ #1  │ ─────► │ #2  │ ─────► │ #3  │ ─────► │ #4  │ ──► NULL
+ │     │ ◄───── │     │ ◄───── │     │ ◄───── │     │
+ └─────┘  prev  └─────┘  prev  └─────┘  prev  └─────┘
+ NULL ◄──</div>
+<p><b>Why a doubly linked list?</b> New messages are added at the end in O(1); any message we already have a pointer to can be
+removed in O(1) by relinking its neighbours; and we can walk forwards (display) and backwards (find your last
+message, newest-first search) because of the two links.</p>
+<h3>The node and append (O(1))</h3>
+<pre><span class="c">template &lt;typename T&gt;
+struct Node {</span>
+    T data;
+    Node* prev = nullptr;
+    Node* next = nullptr;
+};
+
+Node&lt;T&gt;* pushBack(T value) {
+    Node&lt;T&gt;* n = new Node&lt;T&gt;(std::move(value));
+    n-&gt;prev = tail_;
+    if (tail_) tail_-&gt;next = n; else head_ = n;   <span class="c">// empty list: new node is also the head</span>
+    tail_ = n;
+    ++size_;
+    return n;
+}</pre>
+<h3>Sorted insert (keeps order; used for every message)</h3>
+<pre>template &lt;typename Less&gt;
+Node&lt;T&gt;* insertSorted(T value, Less less) {
+    Node&lt;T&gt;* cur = tail_;                 <span class="c">// start from the END, not the start</span>
+    while (cur &amp;&amp; less(value, cur-&gt;data)) cur = cur-&gt;prev;
+    return insertAfter(cur, std::move(value));   <span class="c">// null cur = new head</span>
+}</pre>
+<p>Messages normally arrive in ID order, so the loop stops immediately: <b>O(1)</b>. Only when Undo restores an old
+deleted message does it walk back k nodes to put it in its original place: <b>O(k)</b>. The Inspector log shows the
+exact number of nodes walked.</p>
+<h3>Removing a node — the four cases (proposal challenge 10.1)</h3>
+<pre>T removeNode(Node&lt;T&gt;* n) {
+    if (n-&gt;prev) n-&gt;prev-&gt;next = n-&gt;next; else head_ = n-&gt;next;   <span class="c">// removing the head</span>
+    if (n-&gt;next) n-&gt;next-&gt;prev = n-&gt;prev; else tail_ = n-&gt;prev;   <span class="c">// removing the tail</span>
+    T value = std::move(n-&gt;data);
+    delete n;                                                       <span class="c">// free memory (no leak)</span>
+    --size_;
+    return value;
+}</pre>
+<p>These two lines correctly handle <b>only node</b> (both head and tail become null), <b>head</b>, <b>tail</b> and
+<b>middle</b>. All four cases have unit tests.</p>
+<h3>Searching and traversal</h3>
+<ul>
+<li><code>findFirst(pred)</code> walks head → tail; <code>findLast(pred)</code> walks tail → head (used to find a message by ID because recent messages are edited/deleted most).</li>
+<li><code>forEach</code> / <code>forEachReverse</code> visit every node; used to draw the chat, export, save to file, build reports.</li>
+<li>A <code>lastScanCount</code> counter records how many nodes the last search visited, shown in the Inspector.</li>
+</ul>
+<h3>Memory management (proposal challenge 10.2)</h3>
+<p>Nodes are created with <code>new</code> and destroyed with <code>delete</code> in <code>removeNode</code> and
+<code>clear</code> (called by the destructor). Copying a list is disabled (to avoid two lists owning the same
+nodes); moving is allowed. Messages themselves are held by <code>std::unique_ptr</code>, so deleting a node also
+frees its message automatically.</p>
+
+<h2>11.2 Stack (undo)</h2>
+<div class="seq">   top ──► [ DELETE #9  "see you"  ]   ← popped first (Last In, First Out)
+           [ EDIT   #7  was: "helo" ]
+           [ SEND   #5              ]   ← pushed first
+           (capacity 50; when full, the oldest record at the bottom is dropped)</div>
+<pre>void push(T value) {
+    top_ = new Link{std::move(value), top_};   <span class="c">// new link points to the old top</span>
+    ++size_;
+    if (capacity_ &amp;&amp; size_ &gt; capacity_) dropBottom();
+}
+T pop() {
+    if (!top_) throw std::underflow_error("pop on empty stack");
+    Link* old = top_;
+    T value = std::move(old-&gt;value);
+    top_ = old-&gt;below;
+    delete old;
+    --size_;
+    return value;
+}</pre>
+<p>Push, pop and peek are <b>O(1)</b>. A stack is the natural fit for undo because the most recent action must be
+reversed first.</p>
+
+<h2>11.3 Dynamic array</h2>
+<p>A growable array (like a simple vector): elements sit side by side in memory with index access in O(1). When it
+fills up, it allocates a buffer <b>twice</b> as big and moves the elements across, which makes adding
+<b>amortised O(1)</b>. Used for: conversation pointers (to sort them), search results, word counts, user list,
+file metadata.</p>
+
+<h2>11.4 Summary of costs</h2>
+<table>
+<tr><th>Operation in the app</th><th>Structure / algorithm</th><th>Time</th></tr>
+<tr><td>New message arrives</td><td>DLL insertSorted from tail</td><td>O(1) typical</td></tr>
+<tr><td>Undo a delete</td><td>DLL insertSorted into the middle</td><td>O(k), k = newer messages</td></tr>
+<tr><td>Delete a message</td><td>findLast + removeNode</td><td>O(k) to find, O(1) to unlink</td></tr>
+<tr><td>Edit a message</td><td>findLast + update</td><td>O(k)</td></tr>
+<tr><td>Draw the chat / export / save</td><td>forward traversal</td><td>O(n)</td></tr>
+<tr><td>↑ edit last own message</td><td>backward traversal</td><td>O(k)</td></tr>
+<tr><td>Search</td><td>linear search over every node</td><td>O(n)</td></tr>
+<tr><td>Sort conversations</td><td>merge sort on pointer array</td><td>O(c log c)</td></tr>
+<tr><td>Undo push / pop</td><td>linked stack</td><td>O(1)</td></tr>
+<tr><td>Find a conversation</td><td>linear search over array</td><td>O(c)</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 12 -->
+<div class="chapter">
+<h1>12. Algorithms in depth</h1>
+<h2>12.1 Merge sort (ordering the conversation list)</h2>
+<p class="plain">Plain words: split the list in half, sort each half, then merge the two sorted halves by repeatedly taking the smaller front item.</p>
+<pre>void mergeSortRange(T* a, T* tmp, size_t lo, size_t hi, Less&amp; less, AlgoStats&amp; st) {
+    if (hi - lo &lt; 2) return;                      <span class="c">// 0 or 1 item: already sorted</span>
+    size_t mid = lo + (hi - lo) / 2;
+    mergeSortRange(a, tmp, lo, mid, less, st);    <span class="c">// sort left half</span>
+    mergeSortRange(a, tmp, mid, hi, less, st);    <span class="c">// sort right half</span>
+    size_t i = lo, j = mid, k = lo;
+    while (i &lt; mid &amp;&amp; j &lt; hi) {
+        ++st.comparisons;
+        if (less(a[j], a[i])) tmp[k++] = std::move(a[j++]);
+        else                  tmp[k++] = std::move(a[i++]);   <span class="c">// ties take LEFT → stable</span>
+    }
+    while (i &lt; mid) tmp[k++] = std::move(a[i++]);
+    while (j &lt; hi)  tmp[k++] = std::move(a[j++]);
+    for (size_t x = lo; x &lt; hi; ++x) a[x] = std::move(tmp[x]);
+}</pre>
+<ul>
+<li><b>Time:</b> O(n log n) in every case (best, average, worst). <b>Extra space:</b> O(n) temporary buffer.</li>
+<li><b>Stable:</b> items that compare equal keep their original order (verified by a unit test).</li>
+<li><b>What is sorted:</b> an array of <i>pointers</i> to conversations (proposal 7.2 B: "arrange references to conversations in an array"). Sorting pointers is cheap; the conversations themselves never move.</li>
+<li><b>Three orders:</b> latest activity (newest first, ties by name), name (A–Z), message count (most first). The number of comparisons is shown in the Inspector and the Reports window.</li>
+<li><b>Correctness test:</b> 50 random arrays (0–199 items) are sorted and compared to the standard library's sort.</li>
+</ul>
+<h2>12.2 Linear search (finding messages)</h2>
+<p class="plain">Plain words: look at every message one by one and keep those that match.</p>
+<pre>for (Node&lt;MessagePtr&gt;* n = list_.head(); n; n = n-&gt;next) {   <span class="c">// linked-list traversal</span>
+    ++stats-&gt;scanned;
+    const Message&amp; m = *n-&gt;data;
+    bool match = field == SearchField::Keyword
+                 ? containsIgnoreCase(m.content(), q)     <span class="c">// keyword, case-insensitive</span>
+                 : containsIgnoreCase(m.sender(), q);     <span class="c">// sender ID</span>
+    if (match) hits.push(&amp;m);
+}</pre>
+<ul>
+<li><b>Time:</b> O(n). It needs no sorting first and works directly on the linked list (proposal 7.2 A).</li>
+<li>Scope "This chat" searches one list; "All chats" searches every conversation the user is part of (never other people's chats).</li>
+<li>Searching "by sender" also accepts a person's name ("Shahrukh") or "me"; the GUI maps it to the user ID first.</li>
+<li>The Inspector logs: <i>linearSearch keyword "assalam" in all chats: scanned 11 node(s), 2 hit(s)</i>.</li>
+</ul>
+<h2>12.3 Linked-list traversal</h2>
+<p>Forward traversal draws the chat and saves files; backward traversal finds your last message (↑ key) and the
+newest unread message for read receipts; the Inspector walks one node at a time through <code>prev</code>/<code>next</code>.</p>
+<h2>12.4 Other small algorithms</h2>
+<ul>
+<li><b>Word frequency</b> (Reports): split text into words, skip short and common words, count with linear search in a DynamicArray, then merge sort by count, take the top 10.</li>
+<li><b>Hour histogram:</b> a fixed array of 24 counters indexed by message hour.</li>
+<li><b>Capacity drop</b> in the stack: walk to the second-last link and free the bottom one.</li>
+<li><b>Reconnect back-off:</b> retry every 3 s, slowing down after repeated failures (max 15 s).</li>
+</ul>
+</div>
+
+<!-- ============================================================ 13 -->
+<div class="chapter">
+<h1>13. Object-oriented programming</h1>
+<h2>13.1 Abstraction</h2>
+<p><code>Message</code> is an <b>abstract class</b>: it declares what every message can do but cannot be created
+by itself, because it has <b>pure virtual</b> functions.</p>
+<pre>class Message {
+public:
+    virtual ~Message() = default;
+    virtual MessageKind kind() const = 0;                 <span class="c">// pure virtual</span>
+    virtual std::string display() const = 0;              <span class="c">// pure virtual</span>
+    virtual std::unique_ptr&lt;Message&gt; clone() const = 0;   <span class="c">// pure virtual (deep copy for undo)</span>
+    virtual bool editable() const { return true; }
+    ...
+};</pre>
+<p>The rest of the program (lists, files, network) works with <code>Message</code> and never needs to know which
+kind it is. The network, file and data-structure classes also hide their internals behind simple methods.</p>
+<h2>13.2 Inheritance</h2>
+<pre>class TextMessage final : public Message { ... };     <span class="c">// normal chat text</span>
+class SystemMessage final : public Message { ... };   <span class="c">// notices; not editable</span></pre>
+<p>Both reuse all the common fields and logic (ID, sender, recipient, content, timestamp, validation) from the base.</p>
+<h2>13.3 Polymorphism</h2>
+<pre>std::string TextMessage::display() const {
+    std::string s = "[" + timeLabel() + "] " + sender() + ": " + content();
+    if (isEdited()) s += "  (edited)";
+    return s;
+}
+std::string SystemMessage::display() const { return "-- " + content() + " (" + timeLabel() + ") --"; }
+
+<span class="c">// FileHandler::exportConversation — one call, the right version runs for each message:</span>
+out &lt;&lt; m-&gt;display() &lt;&lt; "\r\n";
+
+<span class="c">// Undo of a delete keeps a polymorphic deep copy:</span>
+a.snapshot = std::shared_ptr&lt;const Message&gt;(m-&gt;clone());</pre>
+<h2>13.4 Encapsulation</h2>
+<p>All message data is <code>private</code>. It can only be changed through methods that check the input:</p>
+<pre>bool Message::setContent(const std::string&amp; text, std::int64_t editTimeMs, std::string* error) {
+    if (!editable())              { *error = "This message cannot be edited."; return false; }
+    if (!validateContent(text, error)) return false;     <span class="c">// not blank, max 2000 chars</span>
+    content_ = text;
+    editedAt_ = editTimeMs;
+    return true;
+}</pre>
+<p>Likewise, <code>DoublyLinkedList</code> hides <code>head_</code>/<code>tail_</code>/<code>size_</code>; <code>Stack</code>
+hides its links; <code>setStatus</code> only allows a status to move forward (Sent → Delivered → Read).</p>
+<h2>13.5 Other OOP / C++ features used</h2>
+<ul>
+<li><b>Templates</b> (generic programming): <code>DoublyLinkedList&lt;T&gt;</code>, <code>Stack&lt;T&gt;</code>, <code>DynamicArray&lt;T&gt;</code>, <code>mergeSort</code>.</li>
+<li><b>RAII and smart pointers</b>: <code>std::unique_ptr&lt;Message&gt;</code> owns each message; destructors free nodes.</li>
+<li><b>Rule of five</b>: copy disabled and move enabled for the containers.</li>
+<li><b>Factory function</b>: <code>makeMessage(kind, …)</code> builds the right subclass when loading files or packets.</li>
+<li><b>Signals and slots</b> (Qt's observer pattern): the GUI reacts to MessengerApp events.</li>
+<li><b>Lambdas</b> as comparison functions for sorting and as predicates for searching.</li>
+</ul>
+</div>
+
+<!-- ============================================================ 14 -->
+<div class="chapter">
+<h1>14. Networking and protocol</h1>
+<h2>14.1 Transport</h2>
+<p>TCP sockets (reliable, ordered delivery) using Qt Network: <code>QTcpServer</code> on the host,
+<code>QTcpSocket</code> on each client. Default port <b>5050</b>. The server listens on all IPv4 addresses so other
+PCs on the LAN can reach it.</p>
+<h2>14.2 Message format: JSON lines</h2>
+<p>Every packet is one JSON object on one line, ending with a newline. Example of sending a message:</p>
+<pre>client → server   {"t":"send","tempId":"t3","to":"USER102","content":"Assalam o Alaikum"}
+server → sender   {"t":"msg","tempId":"t3","msg":{"id":"12","from":"USER101","to":"USER102",
+                   "text":"Assalam o Alaikum","ts":"1765302420000","edited":"0","status":1,"kind":0}}
+server → USER102  {"t":"msg","msg":{ ...same message... }}</pre>
+<p>Why JSON lines: human-readable (easy to debug and explain), self-describing, and framing is trivial (read until newline).</p>
+<h2>14.3 All packet types</h2>
+<table>
+<tr><th>Direction</th><th>Type</th><th>Fields</th><th>Meaning</th></tr>
+<tr><td>C → S</td><td>hello</td><td>user, pass, v</td><td>Log in (protocol version v = 1).</td></tr>
+<tr><td>C → S</td><td>send</td><td>tempId, to, content</td><td>Send a new message.</td></tr>
+<tr><td>C → S</td><td>edit</td><td>id, content, [editedAt]</td><td>Edit own message (editedAt used by undo).</td></tr>
+<tr><td>C → S</td><td>delete</td><td>id</td><td>Delete own message.</td></tr>
+<tr><td>C → S</td><td>restore</td><td>msg</td><td>Put back a deleted message (undo).</td></tr>
+<tr><td>C → S</td><td>typing</td><td>to, on</td><td>Started / stopped typing.</td></tr>
+<tr><td>C → S</td><td>read</td><td>peer, upTo</td><td>I have read the peer's messages up to this ID.</td></tr>
+<tr><td>C → S</td><td>ping</td><td>—</td><td>Heartbeat.</td></tr>
+<tr><td>S → C</td><td>welcome</td><td>user, name, users[], messages[], nextId</td><td>Login OK: contacts with online flags and the full history.</td></tr>
+<tr><td>S → C</td><td>auth_fail</td><td>text</td><td>Wrong ID/password or version.</td></tr>
+<tr><td>S → C</td><td>msg</td><td>msg, [tempId]</td><td>A new message (tempId tells the sender which send it confirms).</td></tr>
+<tr><td>S → C</td><td>edited / deleted / restored</td><td>id, content, editedAt / id / msg</td><td>Change confirmed; sent to both participants.</td></tr>
+<tr><td>S → C</td><td>presence</td><td>user, online</td><td>Someone came online / went offline.</td></tr>
+<tr><td>S → C</td><td>typing_from</td><td>from, on</td><td>The other person is typing.</td></tr>
+<tr><td>S → C</td><td>status</td><td>ids[], status</td><td>Your messages were delivered (1) or read (2).</td></tr>
+<tr><td>S → C</td><td>error</td><td>text, [ref]</td><td>Request refused (ref = which message / tempId).</td></tr>
+<tr><td>S → C</td><td>kicked</td><td>text</td><td>Same account logged in elsewhere.</td></tr>
+<tr><td>S → C</td><td>pong</td><td>—</td><td>Heartbeat reply.</td></tr>
+</table>
+<h2>14.4 Reliability features</h2>
+<ul>
+<li><b>Connect timeout</b> 5 s with a helpful message (check IP, port, firewall).</li>
+<li><b>Heartbeat:</b> ping every 10 s; if nothing is heard for 35 s the link is declared dead (catches silent failures).</li>
+<li><b>Auto-reconnect</b> every 3 s (backing off to 15 s); on success the server re-sends the full history, so nothing is missed.</li>
+<li><b>Delivered-later:</b> messages sent to an offline user are stored; when they log in they receive them and the sender's ticks turn ✓✓.</li>
+<li><b>One session per account:</b> a newer login sends <code>kicked</code> to the older one, which stops reconnecting.</li>
+<li><b>Server saving:</b> changes are batched and written to disk within 0.4 s, and once more on shutdown.</li>
+</ul>
+</div>
+
+<!-- ============================================================ 15 -->
+<div class="chapter">
+<h1>15. Message lifecycle (end to end)</h1>
+<p>The proposal's slide 12 lists five stages: validate → assign ID → insert node → TCP deliver → audit &amp; undo. Here is
+exactly what happens when USER101 sends "Hi" to USER102:</p>
+<div class="seq"> USER101 app                    ChatServer (host)                    USER102 app
+ ───────────                    ─────────────────                    ───────────
+ 1 validate text (1–2000)
+   tempId = "t3"
+   pendingSends[t3] = USER102
+   ── send{t3, USER102, "Hi"} ──►
+                                2 validate again (user, length)
+                                  id = nextId++  (e.g. 12)
+                                  ts = now
+                                  status = Delivered if 102 online
+                                3 store.addMessage → DLL insertSorted
+                                  schedule save to disk
+   ◄── msg{msg #12, tempId t3} ─┤── msg{msg #12} ───────────────────►
+ 4 DLL insertSorted #12                                               DLL insertSorted #12
+   (walked back 0 → O(1))                                             unread++ or read receipt
+ 5 tempId t3 matches →                                                bubble appears
+   Stack.push(SEND #12)
+   bubble with ✓✓
+                                                                      user opens chat
+                                ◄──────────────── read{USER101, upTo 12}
+                                  mark #12 Read, save
+   ◄── status{[12], Read} ──────┤
+   ticks turn blue</div>
+<h3>Edit</h3>
+<p>Client checks ownership and text → remembers the old text in <code>pendingEdits</code> → sends <code>edit</code> →
+server checks ownership again, updates, saves → sends <code>edited</code> to both → both update the node; the editor's
+app now pushes an EDIT record (with the old text) onto the undo stack.</p>
+<h3>Delete</h3>
+<p>Client keeps a full polymorphic copy (<code>clone()</code>) in <code>pendingDeletes</code> → sends <code>delete</code> →
+server checks ownership, removes the node, saves → sends <code>deleted</code> to both → both call
+<code>removeNode</code>; the deleter's app pushes a DELETE record holding the copy.</p>
+</div>
+
+<!-- ============================================================ 16 -->
+<div class="chapter">
+<h1>16. The undo engine</h1>
+<h2>16.1 The record</h2>
+<pre>struct UndoAction {
+    UndoType type;                            <span class="c">// Send, Edit or Delete</span>
+    std::uint64_t messageId;
+    std::string peer;                         <span class="c">// the other user in the chat</span>
+    std::string previousContent;              <span class="c">// Edit: text before the edit</span>
+    std::int64_t previousEditedAt;            <span class="c">// Edit: old "edited" marker</span>
+    std::shared_ptr&lt;const Message&gt; snapshot;  <span class="c">// Delete: full copy to restore</span>
+};</pre>
+<p>This matches proposal section 7.1 B and challenge 10.3: "action type, relevant message ID, previous content… and
+any additional information required to reverse the operation".</p>
+<h2>16.2 What each undo does</h2>
+<table>
+<tr><th>Record on top</th><th>Undo sends</th><th>Result for both users</th></tr>
+<tr><td>SEND #12</td><td><code>delete #12</code></td><td>The message disappears (retracted).</td></tr>
+<tr><td>EDIT #12, was "helo"</td><td><code>edit #12 "helo"</code> + old editedAt</td><td>Old text is back, and the "edited" label is gone if it wasn't edited before.</td></tr>
+<tr><td>DELETE #12 + copy</td><td><code>restore {copy}</code></td><td>Message returns with the same ID, time and status, in its original position.</td></tr>
+</table>
+<h2>16.3 Key design decision: push only after confirmation</h2>
+<p>An action goes onto the stack <b>only when the server confirms it</b> (the <code>pending…</code> maps hold it until
+then). If the server refuses (e.g. message already gone), the pending record is discarded. So the stack can never
+contain an action that didn't really happen. Undo operations themselves are <b>not</b> pushed again, so pressing undo
+repeatedly walks back through history: SEND → EDIT → DELETE pushed, then undo DELETE, undo EDIT, undo SEND.</p>
+<h2>16.4 Safety rules</h2>
+<ul>
+<li>Undo needs a connection (otherwise the other user would see a different history).</li>
+<li>Undo an edit of a message that was later deleted → clear message: "That message was deleted, so the edit cannot be undone."</li>
+<li>The server only accepts a restore if: the sender is you, the ID was really issued before (smaller than nextId), and it doesn't already exist.</li>
+<li>Capacity 50: the oldest records are dropped from the bottom.</li>
+<li>The Undo button's tooltip and the Edit menu show exactly what will be undone, e.g. "Undo delete (restore the deleted message)".</li>
+</ul>
+</div>
+
+<!-- ============================================================ 17 -->
+<div class="chapter">
+<h1>17. File handling and data formats</h1>
+<p>All files are written with C++ <code>std::ofstream</code> and read with <code>std::ifstream</code> (proposal
+requirement). They are plain text, so they can be opened in Notepad and shown during the viva.</p>
+<h2>17.1 Files</h2>
+<table>
+<tr><th>File</th><th>Where</th><th>Written by</th><th>Contents</th></tr>
+<tr><td>users.dat</td><td>host's data/</td><td>server (first run)</td><td>The 6 accounts with salt and password hash.</td></tr>
+<tr><td>server_store.dat</td><td>host's data/</td><td>server, 0.4 s after each change</td><td>Every message of every conversation.</td></tr>
+<tr><td>cache_USER101.dat</td><td>each PC's data/</td><td>each client</td><td>That user's history + contacts + login check (offline mode).</td></tr>
+<tr><td>chat_USER101_USER102_….txt</td><td>where you choose</td><td>Save chat</td><td>Readable transcript with day headings.</td></tr>
+</table>
+<p>The <code>data</code> folder is next to the .exe (or the folder in the environment variable <code>MCS_DATA_DIR</code>).</p>
+<h2>17.2 Store format</h2>
+<pre>MCS-STORE 1                                       <span class="c">← header + version (checked on load)</span>
+K	saved_at	1765302512000                       <span class="c">← metadata (key, value)</span>
+M	1	0	USER101	USER102	1765302420000	0	2	Assalam o Alaikum!
+M	2	0	USER102	USER101	1765302421000	0	2	Walaikum Assalam!
+<span class="c">  │  │  │      │        │       │         │  │  └ content (escaped)</span>
+<span class="c">  │  │  │      │        │       │         │  └ status 0 sent, 1 delivered, 2 read</span>
+<span class="c">  │  │  │      │        │       │         └ editedAt (0 = never)</span>
+<span class="c">  │  │  │      │        │       └ timestamp (ms since 1970)</span>
+<span class="c">  │  │  │      │        └ recipient</span>
+<span class="c">  │  │  │      └ sender</span>
+<span class="c">  │  │  └ kind 0 text, 1 system</span>
+<span class="c">  │  └ id</span>
+<span class="c">  └ record type</span></pre>
+<p>Fields are separated by tabs. Tabs, newlines and backslashes inside a message are escaped as <code>\t</code>,
+<code>\n</code>, <code>\\</code>, so a message can contain anything (including Urdu text in UTF-8) and still fit on one line.</p>
+<h2>17.3 Users format</h2>
+<pre>MCS-USERS 1
+U	USER101	Mansoor Rehman	9f2c…(32 hex salt)	5b1e…(64 hex SHA-256)</pre>
+<h2>17.4 Robustness (proposal challenge 10.6)</h2>
+<ul>
+<li><b>Atomic save:</b> data is written to <code>file.tmp</code> first, then renamed over the real file. A crash or power cut mid-save never leaves a half-written history.</li>
+<li><b>Missing file:</b> reported, not fatal (fresh start).</li>
+<li><b>Wrong header:</b> refused with a clear message.</li>
+<li><b>Bad lines:</b> malformed records (wrong field count, non-numbers, invalid IDs, duplicates, sender = recipient) are skipped and counted, the rest loads ("Loaded 120 messages (2 bad lines skipped)").</li>
+<li><b>Unicode paths:</b> file paths go through <code>std::filesystem::path</code> from wide strings, so folders with non-English names work.</li>
+</ul>
+</div>
+
+<!-- ============================================================ 18 -->
+<div class="chapter">
+<h1>18. Security and validation</h1>
+<p>The proposal puts advanced security out of scope, but sensible basics were included:</p>
+<table>
+<tr><th>Concern</th><th>What the app does</th></tr>
+<tr><td>Password storage</td><td>Never stored in plain text. Each account has a random 16-byte salt; the file stores SHA-256(salt + ":" + password).</td></tr>
+<tr><td>Wrong password</td><td>Server replies "Invalid user ID or password" (does not reveal which one was wrong) and logs the attempt.</td></tr>
+<tr><td>Editing/deleting others' messages</td><td>Blocked in the GUI and enforced by the server. Tested with a raw socket that bypasses the GUI: server refuses.</td></tr>
+<tr><td>Forged messages</td><td>The server, not the client, sets sender, ID and timestamp. A client cannot send "as" someone else.</td></tr>
+<tr><td>Forged restores</td><td>Restore accepted only for your own message, an ID that was really issued, and that doesn't exist now.</td></tr>
+<tr><td>Oversized / garbage packets</td><td>Lines over 64 KB → connection dropped. Invalid JSON → ignored with an error reply. Every field type-checked.</td></tr>
+<tr><td>Message content</td><td>Must be non-blank and at most 2000 characters (checked in GUI, client logic and server).</td></tr>
+<tr><td>User IDs</td><td>Must match USER + 3 digits.</td></tr>
+<tr><td>Offline cache</td><td>Opens only with the correct password (salted hash stored in the cache).</td></tr>
+<tr><td>Session hijack by same account</td><td>Only one live session per account; the older one is notified and stops.</td></tr>
+</table>
+<div class="warn"><b>Honest limitation:</b> traffic on the network is not encrypted (no TLS), and the password travels in the login
+packet. This is acceptable for a LAN lab project as stated in the proposal's boundaries, and is listed as future work.</div>
+</div>
+
+<!-- ============================================================ 19 -->
+<div class="chapter">
+<h1>19. GUI design</h1>
+<h2>19.1 Screens</h2>
+<ul>
+<li><b>Login:</b> left brand panel (title, feature list, university), right form (User ID, password, mode toggle, server IP, port, live hint with this PC's IP, error line, demo-account hint). Remembers last ID/IP/port/mode.</li>
+<li><b>Main window:</b> sidebar (profile, search with field + scope, results list, sort, chats), chat pane (header with buttons, disconnect banner, messages, composer with edit bar, action buttons), DSA Inspector dock (movable/floatable/closable), status bar.</li>
+<li><b>Reports:</b> six summary cards, conversations table, hour bar chart (peak hour in yellow), top words.</li>
+<li><b>Dialogs:</b> message info, connection info (shows IPs, firewall tip, data folder), about.</li>
+</ul>
+<img class="shot" src="../screenshots/chat-user102.png">
+<div class="caption">The same conversation from USER102's side: their messages on the right with blue (read) ticks; presence notice in the status bar.</div>
+<h2>19.2 Custom painting</h2>
+<p>Chat bubbles and chat-list rows are drawn by hand (<code>QStyledItemDelegate</code> subclasses) for a modern look:
+rounded bubbles up to 70% of the width, text wrapping that also breaks very long words, a footer with time, "edited"
+and ticks, day-separator pills, circular avatars with initials and a stable colour per user, unread badges and green
+presence dots. The same <code>QTextLayout</code> code both measures and paints text so bubbles are always the right size.</p>
+<h2>19.3 Theme</h2>
+<p>Dark navy palette matching the team's slides: background #0b1437, panels #111c44, accent #4c6ef5, own bubbles
+#4561e8, others' #1d2a62, green #3ddc97 (online), red #ff6b6b (errors), amber #ffc94d (highlight), cyan #7fe0ff (read ticks).
+Applied with Qt's Fusion style, a palette and a style sheet.</p>
+<h2>19.4 Keyboard shortcuts</h2>
+<table>
+<tr><th>Key</th><th>Action</th><th>Key</th><th>Action</th></tr>
+<tr><td>Enter</td><td>Send / save edit</td><td>Ctrl+Z</td><td>Undo</td></tr>
+<tr><td>↑ (empty box)</td><td>Edit last own message</td><td>Ctrl+F</td><td>Search</td></tr>
+<tr><td>Esc</td><td>Cancel edit</td><td>Ctrl+R</td><td>Reports</td></tr>
+<tr><td>F2</td><td>Edit selected</td><td>Ctrl+I</td><td>DSA Inspector</td></tr>
+<tr><td>Del</td><td>Delete selected</td><td>Ctrl+S</td><td>Save chat</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 20 -->
+<div class="chapter">
+<h1>20. Testing and results</h1>
+<p>Proposal challenge 10.8 asked for tests with "small datasets and edge cases, including empty conversations,
+duplicate message text, and repeated undo operations". Two automated test programs were written.</p>
+<h2>20.1 Unit tests — <code>test_core.exe</code> (130 checks, all pass)</h2>
+<table>
+<tr><th>Area</th><th>What is checked</th></tr>
+<tr><td>Doubly linked list</td><td>Empty list; push front/back; forward and backward order; remove middle, head, tail, only node (pointers reset correctly); sorted insert at end (0 nodes walked), middle (2 walked) and front; findFirst/findLast; not-found scans whole list; move constructor.</td></tr>
+<tr><td>Stack</td><td>LIFO order; peek; pop on empty throws; capacity 3 keeps the newest three.</td></tr>
+<tr><td>Dynamic array + algorithms</td><td>100 pushes, removeAt, linear search hit/miss; merge sort vs. std::sort on 50 random arrays; stability with equal keys; empty array.</td></tr>
+<tr><td>Message / OOP</td><td>Blank and too-long text rejected; edit sets "edited"; display(); polymorphic clone; SystemMessage not editable; virtual call through base reference.</td></tr>
+<tr><td>Conversation / ChatStore</td><td>Grouping into conversations; duplicate ID rejected; order-independent lookup; remove + restore keeps ID order; keyword/sender search with scan count; search never sees other users' chats; sorting by all three orders; remove twice.</td></tr>
+<tr><td>Reports</td><td>Totals, sent/received, top word.</td></tr>
+<tr><td>Undo records</td><td>Push SEND, EDIT, DELETE; pop in reverse; snapshot survives.</td></tr>
+<tr><td>Files</td><td>Escape/unescape round trip; save + load with tabs, newlines, backslashes and Urdu text; metadata; no .tmp left; corrupt lines skipped and counted; missing file error; users file filters invalid IDs; transcript export.</td></tr>
+</table>
+<h2>20.2 Integration tests — <code>test_network.exe</code> (4/4 pass)</h2>
+<p>A real <code>ChatServer</code> and several real <code>MessengerApp</code> clients talk over TCP on localhost:</p>
+<ol>
+<li>Wrong password → login fails (not reported as a connection problem).</li>
+<li>USER101 logs in: correct name, 5 contacts. USER102 logs in: USER101 sees them online.</li>
+<li>Send → arrives at USER102; SEND pushed on the undo stack; status ≥ Delivered; blank message refused.</li>
+<li>USER102 opens the chat → USER101's message becomes Read.</li>
+<li>USER102 cannot edit/delete it (client), and a raw socket as USER103 trying to delete it gets an error from the server; message still exists.</li>
+<li>Edit → USER102 sees new text and "edited"; undo → old text back, "edited" cleared.</li>
+<li>Delete → gone for USER102; undo → restored with the same ID.</li>
+<li>Undo the original send → retracted; stack empty.</li>
+<li>More messages; search finds 1 hit; latest-activity sort puts the newest chat first.</li>
+<li>Server stops → client shows Reconnecting, sending refused; new server on the same port loads 2 messages from disk; both clients reconnect automatically with full history.</li>
+<li>Same account logs in elsewhere → first session is kicked and goes offline.</li>
+<li>Offline cache: server down → login fails as a connection problem; cache opens with the right password (2 messages, 5 contacts, read-only); wrong password cannot open it.</li>
+</ol>
+<h2>20.3 Results</h2>
+<pre>test_core:     130 passed, 0 failed
+test_network:  Totals: 4 passed, 0 failed, 0 skipped   (~12.3 s)
+               repeated 3 more times: 4/4 each time
+ctest:         100% tests passed out of 2</pre>
+<h2>20.4 Manual / visual tests</h2>
+<ul>
+<li>Headless server + 4 scripted users + two real GUI windows: bubbles, ticks, presence, sort, Inspector, Reports all verified by screenshot.</li>
+<li>Packaged <code>dist</code> app run with only Windows system folders on the PATH: started, logged in, worked (proves it runs on a PC without Qt).</li>
+<li>Clean exit after automated runs (no crash) after the shutdown fix.</li>
+</ul>
+</div>
+
+<!-- ============================================================ 21 -->
+<div class="chapter">
+<h1>21. Bugs found and fixed</h1>
+<table>
+<tr><th>#</th><th>Found by</th><th>Problem</th><th>Fix</th></tr>
+<tr><td>1</td><td>Code review</td><td>After a wrong password, the login failure could be reported twice (once by the auth reply, once by the resulting disconnect).</td><td>State is set to "logged out" before disconnecting, so the disconnect is ignored.</td></tr>
+<tr><td>2</td><td>Code review</td><td>After being "kicked", the disconnect would start an automatic reconnect, which would kick the other session back (ping-pong).</td><td>New <code>autoReconnect_</code> flag turned off on kick or rejected login.</td></tr>
+<tr><td>3</td><td>Code review</td><td>Logging out could be mistaken for a lost connection and trigger reconnect.</td><td>State set to "logged out" before closing the socket.</td></tr>
+<tr><td>4</td><td>Code review</td><td>Ctrl+Z in the message box undid typing instead of the last chat action.</td><td>When the box is empty, Ctrl+Z is passed through to the app's Undo.</td></tr>
+<tr><td>5</td><td>Code review</td><td>Clicking a chat rebuilt the chat list while Qt was still inside that list's selection signal (possible crash).</td><td>Opening the chat is deferred to the next event-loop turn.</td></tr>
+<tr><td>6</td><td>Code review</td><td>A few <code>QString::arg</code> calls with raw C strings / missing includes could fail to compile on some Qt versions.</td><td>Wrapped in QString; includes added.</td></tr>
+<tr><td>7</td><td>Network test</td><td><b>Crash on shutdown:</b> the socket emits "disconnected" from inside its own destructor, after the timers next to it were already destroyed, and called back into a half-destroyed MessengerApp. Would also crash the real app on exit.</td><td>NetworkHandler's destructor disconnects all signals first; MessengerApp deletes the socket and server explicitly while its members still exist.</td></tr>
+<tr><td>8</td><td>Network test</td><td>Two messages sent in the same millisecond had equal timestamps, so "latest activity" order depended on the tie-break (flaky test).</td><td>Test waits until the first message arrives plus 30 ms before sending the second.</td></tr>
+<tr><td>9</td><td>Screenshot review</td><td>Operation log filled with identical "mergeSort…" lines (the list re-sorts on every refresh).</td><td>Each distinct result is logged once.</td></tr>
+<tr><td>10</td><td>Screenshot review</td><td>Reports table hid its last row.</td><td>Table height computed from the number of rows; dialog made taller.</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 22 -->
+<div class="chapter">
+<h1>22. Build, toolchain and deployment</h1>
+<h2>22.1 Tools and versions</h2>
+<table>
+<tr><th>Tool</th><th>Version</th><th>Role</th></tr>
+<tr><td>Windows</td><td>11 Pro (10.0.26200)</td><td>Development and target OS</td></tr>
+<tr><td>MSYS2 (UCRT64)</td><td>latest, in D:\msys64</td><td>Package manager providing the toolchain</td></tr>
+<tr><td>GCC (g++)</td><td>16.2.0</td><td>C++17 compiler</td></tr>
+<tr><td>Qt</td><td>6.12.1 (Core, Gui, Widgets, Network, Test)</td><td>GUI, networking, test framework</td></tr>
+<tr><td>CMake</td><td>4.5.1</td><td>Build system (the Qt project file)</td></tr>
+<tr><td>Ninja</td><td>1.13.2</td><td>Fast build runner</td></tr>
+<tr><td>windeployqt6</td><td>Qt 6.12.1</td><td>Collects Qt DLLs for the dist folder</td></tr>
+<tr><td>Python</td><td>3.12</td><td>Only for the demo-data script during testing</td></tr>
+<tr><td>Git / GitHub CLI</td><td>2.56.1 / 2.106.1</td><td>Version control and upload</td></tr>
+</table>
+<h2>22.2 Build targets (CMakeLists.txt)</h2>
+<table>
+<tr><th>Target</th><th>Type</th><th>Contains</th></tr>
+<tr><td>mcs_core</td><td>static library</td><td>src/core (no Qt)</td></tr>
+<tr><td>mcs_net</td><td>static library</td><td>src/net, links mcs_core + Qt Core/Network</td></tr>
+<tr><td>MessengerChatSystem</td><td>Windows GUI app</td><td>main, app, gui; links mcs_net + Qt Widgets</td></tr>
+<tr><td>messenger_server</td><td>console app</td><td>server_main; links mcs_net</td></tr>
+<tr><td>test_core / test_network</td><td>console apps (CTest)</td><td>the two test suites</td></tr>
+</table>
+<h2>22.3 How to build</h2>
+<p><b>Option A — Qt Creator (lab PCs):</b> install Qt 6 with MinGW 64-bit and Qt Creator → Open Project →
+<code>CMakeLists.txt</code> → Configure → Build → Run.</p>
+<p><b>Option B — command line (how it was built), in an MSYS2 UCRT64 shell:</b></p>
+<pre>pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake \
+          mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-qt6-base
+cd "/d/Claude Work/messenger-chat-system"
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure</pre>
+<h2>22.4 Packaging (dist folder)</h2>
+<pre>mkdir dist &amp;&amp; cp build/MessengerChatSystem.exe build/messenger_server.exe dist/
+windeployqt6 --release --no-translations dist/MessengerChatSystem.exe
+<span class="c"># then copy every MinGW runtime DLL the programs need (found with ldd), repeated until nothing new appears</span></pre>
+<p>Result: 85 MB, 42 items — the two .exe files, Qt6Core/Gui/Network/Widgets DLLs, plugin folders (platforms, styles,
+imageformats, tls, networkinformation, generic) and runtime libraries (libstdc++, libgcc, winpthread, ICU, HarfBuzz,
+FreeType, zlib, zstd, PCRE2, and others). Copy the whole folder to any Windows 10/11 PC and run.</p>
+<h2>22.5 Note on Qt project files</h2>
+<p>The project uses <b>CMake</b> (<code>CMakeLists.txt</code>), the default for Qt 6, instead of the older qmake
+<code>.pro</code> file. The screens are built in C++ code rather than Qt Designer <code>.ui</code> files, which keeps every
+widget visible in the source. Qt Creator opens the project directly from <code>CMakeLists.txt</code>.</p>
+</div>
+
+<!-- ============================================================ 23 -->
+<div class="chapter">
+<h1>23. Design decisions and trade-offs</h1>
+<table>
+<tr><th>Decision</th><th>Why</th><th>Trade-off</th></tr>
+<tr><td>Hand-written containers in the core</td><td>Required by the DSA brief; shows pointer handling.</td><td>More code and care than using the standard library.</td></tr>
+<tr><td>Core has no Qt</td><td>DSA part is clean, portable and testable on its own.</td><td>Small conversion layer between std::string and QString.</td></tr>
+<tr><td>Server assigns IDs and timestamps</td><td>Unique, ordered IDs across PCs; no clock disagreement; no forgery.</td><td>Sender sees a message only after the server echoes it (milliseconds on a LAN).</td></tr>
+<tr><td>Sorted insert from the tail</td><td>O(1) for normal messages, still correct for restores.</td><td>Restore of a very old message is O(k).</td></tr>
+<tr><td>Find by ID from the tail</td><td>Recent messages are the ones edited/deleted.</td><td>Editing a very old message scans further.</td></tr>
+<tr><td>Linear search (not an index)</td><td>Matches the proposal; no sorting needed; fine for chat sizes.</td><td>O(n) per search; a hash map/trie would be faster at large scale.</td></tr>
+<tr><td>Merge sort on pointers</td><td>Stable and always O(n log n); moving pointers is cheap.</td><td>O(n) extra memory.</td></tr>
+<tr><td>Undo pushed after server confirmation</td><td>Stack always reflects what really happened on both PCs.</td><td>A tiny delay before Undo becomes available.</td></tr>
+<tr><td>Undo capacity 50</td><td>Bounded memory.</td><td>Very old actions can't be undone.</td></tr>
+<tr><td>Text files instead of a database</td><td>Proposal asks for C++ file handling; inspectable in Notepad.</td><td>Whole store rewritten on each save (fine for this size).</td></tr>
+<tr><td>JSON lines protocol</td><td>Readable, easy to debug and explain.</td><td>Slightly larger than a binary format.</td></tr>
+<tr><td>Host runs inside the app</td><td>One program; easy demo.</td><td>If the host closes the app, the server stops (the headless server exists for that case).</td></tr>
+<tr><td>Rebuild the visible chat on each change</td><td>Simple and always correct.</td><td>Would need incremental updates for huge chats.</td></tr>
+<tr><td>CMake, UI in code</td><td>Qt 6 default; everything visible in source.</td><td>No drag-and-drop .ui files to show.</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 24 -->
+<div class="chapter">
+<h1>24. Limitations and future work</h1>
+<h2>Current limitations (by design, from the proposal)</h2>
+<ul>
+<li>Same local network only (no internet relay).</li>
+<li>Text messages only — no files, images, voice or video.</li>
+<li>One-to-one chats only — no groups.</li>
+<li>Six predefined accounts — no registration or password change.</li>
+<li>No encryption of network traffic.</li>
+<li>If the host PC closes the app, others go offline until it returns (they keep their cached history).</li>
+<li>Undo history is per session and not saved to disk.</li>
+</ul>
+<h2>Possible next steps</h2>
+<ul>
+<li>TLS encryption (Qt supports QSslSocket) and password change.</li>
+<li>Group conversations (one list per group, server fan-out to members).</li>
+<li>File and image sharing (chunked transfer).</li>
+<li>A hosted server for internet-wide chat.</li>
+<li>A database (SQLite) for very large histories; an index (hash map / trie) for faster search.</li>
+<li>Binary search over the ID-ordered list via an auxiliary array for O(log n) lookups — a nice DSA extension.</li>
+<li>Performance comparison page: linked list vs. array, linear vs. indexed search (proposal future item).</li>
+<li>Light theme / theme switcher; notifications in the Windows tray.</li>
+<li>Persistent undo/redo (a second stack for redo).</li>
+</ul>
+</div>
+
+<!-- ============================================================ 25 -->
+<div class="chapter">
+<h1>25. Presentation and viva preparation</h1>
+<h2>25.1 Suggested 7-minute live demo</h2>
+<ol>
+<li><b>Login</b> (30 s): two laptops (or two windows). Laptop A "Host", show the IP; laptop B "Join".</li>
+<li><b>Real-time chat</b> (1 min): send both ways; point out ✓ → ✓✓ → blue ✓✓, online dot, "typing…".</li>
+<li><b>Linked list</b> (1.5 min): open the DSA Inspector; show head/tail/size; press Head, next, next, Tail, show prev/next pointers; send a message and show "walked back 0 → O(1)".</li>
+<li><b>Stack / undo</b> (1.5 min): edit a message, delete one; show the stack (DELETE on top). Ctrl+Z twice: deleted message returns <i>in its place</i>, edit reverts — on both laptops.</li>
+<li><b>Ownership</b> (20 s): on laptop B select A's message — Edit/Delete are disabled.</li>
+<li><b>Search &amp; sort</b> (1 min): search "assalam"; show scanned/hits in the log; change Sort; show merge-sort comparisons.</li>
+<li><b>Reports + files</b> (40 s): Ctrl+R; then open <code>data/server_store.dat</code> in Notepad.</li>
+<li><b>Resilience</b> (30 s): close the host app → banner on B; reopen → B reconnects by itself.</li>
+</ol>
+<h2>25.2 Likely questions and answers</h2>
+<div class="card"><b class="t">Why a doubly linked list instead of an array?</b><br>Appending is O(1) and deleting a node we hold is O(1) without shifting elements; the prev link allows walking backwards (last own message, newest-first search). An array would need shifting on delete and on restoring into the middle.</div>
+<div class="card"><b class="t">What is the time complexity of adding a message?</b><br>O(1): sorted insert starts at the tail and new IDs are always the largest, so it stops immediately. Only restoring an old message walks back k nodes, O(k).</div>
+<div class="card"><b class="t">How do you delete the head / tail / only node?</b><br>If the node has no prev, head moves to its next; if no next, tail moves to its prev. For the only node both become null. Then the node is deleted to free memory. (Show <code>removeNode</code>.)</div>
+<div class="card"><b class="t">Why a stack for undo?</b><br>Undo must reverse the most recent action first: Last In, First Out. Push and pop are O(1).</div>
+<div class="card"><b class="t">How can you restore a deleted message?</b><br>Before deleting, a full copy is made with the virtual <code>clone()</code> and stored in the undo record. Undo sends it back; the server checks it and both clients insert it at its sorted position.</div>
+<div class="card"><b class="t">Why merge sort?</b><br>Guaranteed O(n log n), stable (equal items keep order), and it was named in the proposal. We sort an array of pointers so no conversation is copied.</div>
+<div class="card"><b class="t">Why linear search?</b><br>It works directly on the linked list without sorting, and for chat-sized data it is fast enough. Complexity O(n).</div>
+<div class="card"><b class="t">Where is polymorphism?</b><br><code>Message</code> has pure virtual <code>display()</code> and <code>clone()</code>; <code>TextMessage</code> and <code>SystemMessage</code> override them. Export calls <code>m-&gt;display()</code> and the right version runs.</div>
+<div class="card"><b class="t">How do two computers communicate?</b><br>TCP sockets. The host runs a QTcpServer on port 5050; clients connect by IP. Each packet is one JSON line. The server routes messages to the recipient.</div>
+<div class="card"><b class="t">How are message IDs unique across two PCs?</b><br>Only the server creates IDs, from one increasing counter, so they are unique and in send order.</div>
+<div class="card"><b class="t">What stops me deleting someone else's message?</b><br>The GUI disables the buttons, and the server re-checks that the requester is the sender, so even a modified client is refused.</div>
+<div class="card"><b class="t">What if the network drops?</b><br>A heartbeat detects it; the app shows a banner and reconnects automatically; the server re-sends the full history.</div>
+<div class="card"><b class="t">How is data saved?</b><br>With std::fstream into tab-separated text files; saved to a temporary file then renamed (atomic); corrupt lines are skipped when loading.</div>
+<div class="card"><b class="t">How are passwords stored?</b><br>As SHA-256 of a random salt plus the password, never in plain text.</div>
+<div class="card"><b class="t">How do you prevent memory leaks?</b><br>Every <code>new</code> node is deleted in <code>removeNode</code>/<code>clear</code>; destructors call <code>clear</code>; messages are owned by <code>unique_ptr</code>; copying lists is disabled.</div>
+<div class="card"><b class="t">How did you test it?</b><br>130 unit checks for the structures and files, and an integration test with a real server and clients covering login, send, receipts, ownership, edit/delete/undo, persistence, reconnect and offline mode.</div>
+</div>
+
+<!-- ============================================================ 26 -->
+<div class="chapter">
+<h1>26. Glossary</h1>
+<table>
+<tr><th>Term</th><th>Meaning</th></tr>
+<tr><td>Node</td><td>One element of a linked list: data plus pointer(s) to neighbours.</td></tr>
+<tr><td>Head / tail</td><td>First / last node of a list.</td></tr>
+<tr><td>Doubly linked list</td><td>List whose nodes point both forward (next) and backward (prev).</td></tr>
+<tr><td>Stack / LIFO</td><td>Structure where the last item added is the first removed.</td></tr>
+<tr><td>Push / pop / peek</td><td>Add on top / remove from top / look at top.</td></tr>
+<tr><td>Dynamic array</td><td>Array that grows by allocating a bigger buffer when full.</td></tr>
+<tr><td>Merge sort</td><td>Divide-and-conquer sort: split, sort halves, merge. O(n log n).</td></tr>
+<tr><td>Stable sort</td><td>Equal items keep their original relative order.</td></tr>
+<tr><td>Linear search</td><td>Check items one by one. O(n).</td></tr>
+<tr><td>Big-O</td><td>How running time grows with input size n.</td></tr>
+<tr><td>Amortised O(1)</td><td>Occasionally slow (resizing) but constant on average.</td></tr>
+<tr><td>Abstract class / pure virtual</td><td>Class with "= 0" functions; cannot be instantiated; subclasses must implement them.</td></tr>
+<tr><td>Polymorphism</td><td>Same call, different behaviour depending on the real object type.</td></tr>
+<tr><td>Encapsulation</td><td>Data private; changed only through checked methods.</td></tr>
+<tr><td>TCP</td><td>Reliable, ordered network connection protocol.</td></tr>
+<tr><td>Socket / port</td><td>Network endpoint / number identifying a service on a computer (5050 here).</td></tr>
+<tr><td>Client-server</td><td>Clients connect to one server that coordinates them.</td></tr>
+<tr><td>JSON</td><td>Text format for structured data: {"key": "value"}.</td></tr>
+<tr><td>Heartbeat</td><td>Regular small message proving the connection is alive.</td></tr>
+<tr><td>Salt / hash (SHA-256)</td><td>Random value mixed into a password before one-way scrambling, so passwords aren't stored readable.</td></tr>
+<tr><td>Atomic save</td><td>Write to a temp file then rename, so the real file is never half-written.</td></tr>
+<tr><td>Qt / Widgets / signals &amp; slots</td><td>C++ GUI framework / its desktop controls / its event-notification mechanism.</td></tr>
+<tr><td>CMake / Ninja</td><td>Build description system / fast build tool.</td></tr>
+<tr><td>MSYS2 / MinGW / UCRT64</td><td>Windows package environment / GCC for Windows / its modern C runtime variant.</td></tr>
+<tr><td>windeployqt</td><td>Qt tool that copies the DLLs an app needs.</td></tr>
+<tr><td>Delegate</td><td>Qt class that custom-paints items in a list.</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ A -->
+<div class="chapter">
+<h1>Appendix A — Commands used</h1>
+<h3>Toolchain installation</h3>
+<pre><span class="c"># download (PowerShell) — signature verified as Valid</span>
+Invoke-WebRequest https://github.com/msys2/msys2-installer/releases/download/nightly-x86_64/msys2-base-x86_64-latest.sfx.exe -OutFile D:\msys-dl\msys2-base.sfx.exe
+D:\msys-dl\msys2-base.sfx.exe -y -oD:\
+
+<span class="c"># inside MSYS2</span>
+pacman-key --init
+pacman-key --populate msys2
+pacman -Syuu --noconfirm          <span class="c"># run twice</span>
+pacman -S --noconfirm --needed --disable-download-timeout \
+  mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja \
+  mingw-w64-ucrt-x86_64-qt6-base mingw-w64-ucrt-x86_64-qt6-tools     <span class="c"># retried until success</span></pre>
+<h3>Build and test</h3>
+<pre>cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/test_core.exe
+./build/test_network.exe
+ctest --test-dir build --output-on-failure</pre>
+<h3>Visual test with demo data</h3>
+<pre>./messenger_server.exe --port 5051 --data &lt;test folder&gt;
+python -I seed.py 5051           <span class="c"># 4 users send 11 messages via the JSON protocol</span>
+./MessengerChatSystem.exe --user USER102 --password pass102 --join 127.0.0.1 --port 5051 --auto \
+    --open USER101 --snapshot user102.png --snapshot-delay 7000 --quit-after-snapshot
+./MessengerChatSystem.exe --user USER101 --password pass101 --join 127.0.0.1 --port 5051 --auto \
+    --open USER102 --snapshot user101.png --snapshot-reports reports.png --quit-after-snapshot</pre>
+<h3>Packaging</h3>
+<pre>windeployqt6 --release --no-translations --no-system-d3d-compiler --no-opengl-sw dist/MessengerChatSystem.exe
+windeployqt6 --release --no-translations dist/messenger_server.exe
+<span class="c"># + ldd loop copying /ucrt64 DLLs into dist/</span></pre>
+<h3>GitHub</h3>
+<pre>winget install --id GitHub.cli -e
+gh auth login --hostname github.com --git-protocol https --web --scopes repo
+git init -b main
+git add -A
+git commit -m "Messenger Chat System: C++/Qt chat with hand-written DSA"
+gh repo create messenger-chat-system --public --source . --push
+gh release create v1.0 MessengerChatSystem-windows.zip</pre>
+</div>
+
+<!-- ============================================================ B -->
+<div class="chapter">
+<h1>Appendix B — GitHub upload status</h1>
+<p>Decisions confirmed by the project owner:</p>
+<ul>
+<li>Repository visibility: <b>public</b>.</li>
+<li>Upload method: <b>GitHub CLI</b> (installed: version 2.106.1).</li>
+<li>Commit email: the owner's <b>private GitHub no-reply address</b>, so the real email stays hidden.</li>
+</ul>
+<p>Prepared:</p>
+<ul>
+<li>Local git repository on branch <code>main</code> with 44 source/doc files staged.</li>
+<li><code>.gitignore</code> excludes <code>build/</code>, <code>dist/</code>, <code>data/</code> and Qt Creator user files.</li>
+<li>Plan: source code in the repository; the ready-to-run Windows folder attached as <code>MessengerChatSystem-windows.zip</code> to a GitHub <b>Release</b> (too large for the repository itself).</li>
+</ul>
+<div class="note">The one-time GitHub sign-in (<code>gh auth login</code>) has to be completed by the account owner in the browser. After that, the commit, repository creation and push take under a minute.</div>
+
+<h2>Final checklist</h2>
+<table>
+<tr><th>Item</th><th>Status</th></tr>
+<tr><td>All proposal requirements implemented</td><td>Done</td></tr>
+<tr><td>All 10 proposed classes present</td><td>Done</td></tr>
+<tr><td>Hand-written linked list, stack, array; merge sort; linear search</td><td>Done</td></tr>
+<tr><td>Builds with zero errors</td><td>Done</td></tr>
+<tr><td>Unit tests (130) and network tests (4)</td><td>All pass</td></tr>
+<tr><td>Standalone Windows package</td><td>Done (dist/, 85 MB)</td></tr>
+<tr><td>README and screenshots</td><td>Done</td></tr>
+<tr><td>This documentation</td><td>Done</td></tr>
+<tr><td>Tested on two physical PCs</td><td>Not yet — to do before the demo (tested on one PC with two windows)</td></tr>
+<tr><td>Pushed to GitHub</td><td>Waiting for sign-in</td></tr>
+</table>
+</div>
+
+</body>
+</html>

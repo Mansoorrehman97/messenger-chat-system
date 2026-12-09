@@ -1,0 +1,6 @@
+build/
+build-*/
+dist/
+data/
+*.user
+CMakeLists.txt.user*

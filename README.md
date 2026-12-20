@@ -10,7 +10,7 @@ history, undo, search and sort all run on **hand-written** data structures
 
 ![Chat window with the DSA Inspector](docs/screenshots/chat-user101.png)
 
-**Full documentation (49-page PDF):** [docs/Messenger-Chat-System-Complete-Documentation.pdf](docs/Messenger-Chat-System-Complete-Documentation.pdf)
+**Full documentation (50-page PDF):** [docs/Messenger-Chat-System-Complete-Documentation.pdf](docs/Messenger-Chat-System-Complete-Documentation.pdf)
 
 ---
 

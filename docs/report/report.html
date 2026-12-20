@@ -117,7 +117,7 @@ img.shot { width: 100%; border: 1px solid #c9d0ea; border-radius: 6px; margin: 2
   <div><b>25</b> Presentation and viva preparation</div>
   <div><b>26</b> Glossary</div>
   <div><b>A</b> Appendix: commands used</div>
-  <div><b>B</b> Appendix: GitHub upload status</div>
+  <div><b>B</b> Appendix: GitHub and team workflow</div>
 </div>
 
 <h2>Project at a glance</h2>
@@ -227,7 +227,7 @@ were added where they make the project stronger without breaking its scope.</div
 <tr><td>Doubly linked list for history</td><td>Done</td><td><code>DoublyLinkedList&lt;MessagePtr&gt;</code> inside each <code>Conversation</code>.</td></tr>
 <tr><td>Navigate previous messages</td><td>Done</td><td>Scroll the chat, and the Inspector's Head / prev / next / Tail buttons walk the list node by node.</td></tr>
 <tr><td>Keep message order</td><td>Done</td><td>List is kept sorted by message ID (sorted insert).</td></tr>
-<tr><td>Save + reload with files</td><td>Done</td><td><code>FileHandler</code> with <code>std::fstream</code>; saved within 0.4 s of each change; loaded at startup.</td></tr>
+<tr><td>Save + reload with files</td><td>Done</td><td><code>FileHandler</code> with <code>fstream</code>; saved within 0.4 s of each change; loaded at startup.</td></tr>
 <tr><td>Search by keyword or sender</td><td>Done</td><td>Linear search over the linked list(s); "This chat" or "All chats"; click a result to jump to it.</td></tr>
 <tr><td>Sort conversations by latest message</td><td>Done</td><td>Merge sort over an array of conversation pointers (plus "by name" and "by message count").</td></tr>
 <tr><td>Arrays</td><td>Done</td><td>Hand-written <code>DynamicArray&lt;T&gt;</code> used for conversations, search hits, word counts, users.</td></tr>
@@ -311,8 +311,10 @@ problems that came up and how each was solved.</p>
 <div class="step"><div class="n">26</div><div class="b"><b>Wrote README.md</b> (features, accounts, two-PC guide, build steps, structure, complexity table, protocol, shortcuts) and saved screenshots to <code>docs/screenshots/</code>.</div></div>
 
 <h2>Phase 8 — GitHub and this document</h2>
-<div class="step"><div class="n">27</div><div class="b"><b>Prepared GitHub upload:</b> decisions confirmed (public repository, GitHub CLI, private no-reply email for commits), GitHub CLI 2.106.1 installed via winget, git repository initialised on branch <code>main</code> with 44 files staged (build outputs, <code>dist/</code> and data files excluded by <code>.gitignore</code>). The one-time GitHub sign-in must be completed by the account owner (Appendix B).</div></div>
+<div class="step"><div class="n">27</div><div class="b"><b>GitHub upload:</b> decisions confirmed (public repository, GitHub CLI, private no-reply email for commits), GitHub CLI 2.106.1 installed via winget, git repository initialised on branch <code>main</code> with 44 files staged (build outputs, <code>dist/</code> and data files excluded by <code>.gitignore</code>). After the owner signed in, the project was committed and pushed (Appendix B).</div></div>
 <div class="step"><div class="n">28</div><div class="b"><b>Wrote this document</b> as HTML and printed it to PDF.</div></div>
+<div class="step"><div class="n">29</div><div class="b"><b>Published</b> the public repository <code>Mansoorrehman97/messenger-chat-system</code> with release v1.0 (the ready-to-run zip).</div></div>
+<div class="step"><div class="n">30</div><div class="b"><b>Switched to the classic lab style</b>: added <code>#include &lt;iostream&gt;</code> and <code>using namespace std;</code> to all 38 code files and removed every <code>std::</code> prefix. Rebuilt with zero errors; 130 unit checks and 4 network tests still pass; the dist folder and release zip were updated.</div></div>
 </div>
 
 <!-- ============================================================ 6 -->
@@ -474,7 +476,7 @@ recipient.</p>
 <tr><td>Conversation.h / .cpp</td><td>55 / 69</td><td>One chat; its linked list; add/find/remove; linear search; unread count.</td></tr>
 <tr><td>ChatStore.h / .cpp</td><td>61 / 91</td><td>All conversations; message lookup; merge-sort of conversations; cross-chat search.</td></tr>
 <tr><td>UndoAction.h</td><td>51</td><td>Undo record: type, message ID, peer, old text, deleted-message snapshot.</td></tr>
-<tr><td>FileHandler.h / .cpp</td><td>63 / 256</td><td>Save/load store and users with std::fstream; escaping; atomic save; transcript export.</td></tr>
+<tr><td>FileHandler.h / .cpp</td><td>63 / 256</td><td>Save/load store and users with fstream; escaping; atomic save; transcript export.</td></tr>
 <tr><td>Reports.h / .cpp</td><td>45 / 88</td><td>Statistics: totals, per-conversation, hour histogram, top words.</td></tr>
 <tr><td colspan="3"><b>src/net — networking (Qt Network)</b></td></tr>
 <tr><td>Protocol.h / .cpp</td><td>54 / 65</td><td>Packet type names, JSON encode/decode, Message ↔ JSON with validation.</td></tr>
@@ -557,7 +559,7 @@ struct Node {</span>
 };
 
 Node&lt;T&gt;* pushBack(T value) {
-    Node&lt;T&gt;* n = new Node&lt;T&gt;(std::move(value));
+    Node&lt;T&gt;* n = new Node&lt;T&gt;(move(value));
     n-&gt;prev = tail_;
     if (tail_) tail_-&gt;next = n; else head_ = n;   <span class="c">// empty list: new node is also the head</span>
     tail_ = n;
@@ -569,7 +571,7 @@ Node&lt;T&gt;* pushBack(T value) {
 Node&lt;T&gt;* insertSorted(T value, Less less) {
     Node&lt;T&gt;* cur = tail_;                 <span class="c">// start from the END, not the start</span>
     while (cur &amp;&amp; less(value, cur-&gt;data)) cur = cur-&gt;prev;
-    return insertAfter(cur, std::move(value));   <span class="c">// null cur = new head</span>
+    return insertAfter(cur, move(value));   <span class="c">// null cur = new head</span>
 }</pre>
 <p>Messages normally arrive in ID order, so the loop stops immediately: <b>O(1)</b>. Only when Undo restores an old
 deleted message does it walk back k nodes to put it in its original place: <b>O(k)</b>. The Inspector log shows the
@@ -578,7 +580,7 @@ exact number of nodes walked.</p>
 <pre>T removeNode(Node&lt;T&gt;* n) {
     if (n-&gt;prev) n-&gt;prev-&gt;next = n-&gt;next; else head_ = n-&gt;next;   <span class="c">// removing the head</span>
     if (n-&gt;next) n-&gt;next-&gt;prev = n-&gt;prev; else tail_ = n-&gt;prev;   <span class="c">// removing the tail</span>
-    T value = std::move(n-&gt;data);
+    T value = move(n-&gt;data);
     delete n;                                                       <span class="c">// free memory (no leak)</span>
     --size_;
     return value;
@@ -594,7 +596,7 @@ exact number of nodes walked.</p>
 <h3>Memory management (proposal challenge 10.2)</h3>
 <p>Nodes are created with <code>new</code> and destroyed with <code>delete</code> in <code>removeNode</code> and
 <code>clear</code> (called by the destructor). Copying a list is disabled (to avoid two lists owning the same
-nodes); moving is allowed. Messages themselves are held by <code>std::unique_ptr</code>, so deleting a node also
+nodes); moving is allowed. Messages themselves are held by <code>unique_ptr</code>, so deleting a node also
 frees its message automatically.</p>
 
 <h2>11.2 Stack (undo)</h2>
@@ -603,14 +605,14 @@ frees its message automatically.</p>
            [ SEND   #5              ]   ← pushed first
            (capacity 50; when full, the oldest record at the bottom is dropped)</div>
 <pre>void push(T value) {
-    top_ = new Link{std::move(value), top_};   <span class="c">// new link points to the old top</span>
+    top_ = new Link{move(value), top_};   <span class="c">// new link points to the old top</span>
     ++size_;
     if (capacity_ &amp;&amp; size_ &gt; capacity_) dropBottom();
 }
 T pop() {
-    if (!top_) throw std::underflow_error("pop on empty stack");
+    if (!top_) throw underflow_error("pop on empty stack");
     Link* old = top_;
-    T value = std::move(old-&gt;value);
+    T value = move(old-&gt;value);
     top_ = old-&gt;below;
     delete old;
     --size_;
@@ -654,12 +656,12 @@ file metadata.</p>
     size_t i = lo, j = mid, k = lo;
     while (i &lt; mid &amp;&amp; j &lt; hi) {
         ++st.comparisons;
-        if (less(a[j], a[i])) tmp[k++] = std::move(a[j++]);
-        else                  tmp[k++] = std::move(a[i++]);   <span class="c">// ties take LEFT → stable</span>
+        if (less(a[j], a[i])) tmp[k++] = move(a[j++]);
+        else                  tmp[k++] = move(a[i++]);   <span class="c">// ties take LEFT → stable</span>
     }
-    while (i &lt; mid) tmp[k++] = std::move(a[i++]);
-    while (j &lt; hi)  tmp[k++] = std::move(a[j++]);
-    for (size_t x = lo; x &lt; hi; ++x) a[x] = std::move(tmp[x]);
+    while (i &lt; mid) tmp[k++] = move(a[i++]);
+    while (j &lt; hi)  tmp[k++] = move(a[j++]);
+    for (size_t x = lo; x &lt; hi; ++x) a[x] = move(tmp[x]);
 }</pre>
 <ul>
 <li><b>Time:</b> O(n log n) in every case (best, average, worst). <b>Extra space:</b> O(n) temporary buffer.</li>
@@ -706,8 +708,8 @@ by itself, because it has <b>pure virtual</b> functions.</p>
 public:
     virtual ~Message() = default;
     virtual MessageKind kind() const = 0;                 <span class="c">// pure virtual</span>
-    virtual std::string display() const = 0;              <span class="c">// pure virtual</span>
-    virtual std::unique_ptr&lt;Message&gt; clone() const = 0;   <span class="c">// pure virtual (deep copy for undo)</span>
+    virtual string display() const = 0;              <span class="c">// pure virtual</span>
+    virtual unique_ptr&lt;Message&gt; clone() const = 0;   <span class="c">// pure virtual (deep copy for undo)</span>
     virtual bool editable() const { return true; }
     ...
 };</pre>
@@ -718,21 +720,21 @@ kind it is. The network, file and data-structure classes also hide their interna
 class SystemMessage final : public Message { ... };   <span class="c">// notices; not editable</span></pre>
 <p>Both reuse all the common fields and logic (ID, sender, recipient, content, timestamp, validation) from the base.</p>
 <h2>13.3 Polymorphism</h2>
-<pre>std::string TextMessage::display() const {
-    std::string s = "[" + timeLabel() + "] " + sender() + ": " + content();
+<pre>string TextMessage::display() const {
+    string s = "[" + timeLabel() + "] " + sender() + ": " + content();
     if (isEdited()) s += "  (edited)";
     return s;
 }
-std::string SystemMessage::display() const { return "-- " + content() + " (" + timeLabel() + ") --"; }
+string SystemMessage::display() const { return "-- " + content() + " (" + timeLabel() + ") --"; }
 
 <span class="c">// FileHandler::exportConversation — one call, the right version runs for each message:</span>
 out &lt;&lt; m-&gt;display() &lt;&lt; "\r\n";
 
 <span class="c">// Undo of a delete keeps a polymorphic deep copy:</span>
-a.snapshot = std::shared_ptr&lt;const Message&gt;(m-&gt;clone());</pre>
+a.snapshot = shared_ptr&lt;const Message&gt;(m-&gt;clone());</pre>
 <h2>13.4 Encapsulation</h2>
 <p>All message data is <code>private</code>. It can only be changed through methods that check the input:</p>
-<pre>bool Message::setContent(const std::string&amp; text, std::int64_t editTimeMs, std::string* error) {
+<pre>bool Message::setContent(const string&amp; text, int64_t editTimeMs, string* error) {
     if (!editable())              { *error = "This message cannot be edited."; return false; }
     if (!validateContent(text, error)) return false;     <span class="c">// not blank, max 2000 chars</span>
     content_ = text;
@@ -744,11 +746,12 @@ hides its links; <code>setStatus</code> only allows a status to move forward (Se
 <h2>13.5 Other OOP / C++ features used</h2>
 <ul>
 <li><b>Templates</b> (generic programming): <code>DoublyLinkedList&lt;T&gt;</code>, <code>Stack&lt;T&gt;</code>, <code>DynamicArray&lt;T&gt;</code>, <code>mergeSort</code>.</li>
-<li><b>RAII and smart pointers</b>: <code>std::unique_ptr&lt;Message&gt;</code> owns each message; destructors free nodes.</li>
+<li><b>RAII and smart pointers</b>: <code>unique_ptr&lt;Message&gt;</code> owns each message; destructors free nodes.</li>
 <li><b>Rule of five</b>: copy disabled and move enabled for the containers.</li>
 <li><b>Factory function</b>: <code>makeMessage(kind, …)</code> builds the right subclass when loading files or packets.</li>
 <li><b>Signals and slots</b> (Qt's observer pattern): the GUI reacts to MessengerApp events.</li>
 <li><b>Lambdas</b> as comparison functions for sorting and as predicates for searching.</li>
+<li><b><code>#include &lt;iostream&gt;</code> and <code>using namespace std;</code></b> at the top of every file, so the code writes <code>string</code>, <code>move</code>, <code>unique_ptr</code> instead of <code>std::string</code> and so on. This keeps the code short and in the familiar lab style. (In very large projects <code>using namespace std</code> is usually kept out of header files, because it then applies to every file that includes the header; for a project of this size it is harmless.)</li>
 </ul>
 </div>
 
@@ -843,11 +846,11 @@ server checks ownership, removes the node, saves → sends <code>deleted</code> 
 <h2>16.1 The record</h2>
 <pre>struct UndoAction {
     UndoType type;                            <span class="c">// Send, Edit or Delete</span>
-    std::uint64_t messageId;
-    std::string peer;                         <span class="c">// the other user in the chat</span>
-    std::string previousContent;              <span class="c">// Edit: text before the edit</span>
-    std::int64_t previousEditedAt;            <span class="c">// Edit: old "edited" marker</span>
-    std::shared_ptr&lt;const Message&gt; snapshot;  <span class="c">// Delete: full copy to restore</span>
+    uint64_t messageId;
+    string peer;                         <span class="c">// the other user in the chat</span>
+    string previousContent;              <span class="c">// Edit: text before the edit</span>
+    int64_t previousEditedAt;            <span class="c">// Edit: old "edited" marker</span>
+    shared_ptr&lt;const Message&gt; snapshot;  <span class="c">// Delete: full copy to restore</span>
 };</pre>
 <p>This matches proposal section 7.1 B and challenge 10.3: "action type, relevant message ID, previous content… and
 any additional information required to reverse the operation".</p>
@@ -876,7 +879,7 @@ repeatedly walks back through history: SEND → EDIT → DELETE pushed, then und
 <!-- ============================================================ 17 -->
 <div class="chapter">
 <h1>17. File handling and data formats</h1>
-<p>All files are written with C++ <code>std::ofstream</code> and read with <code>std::ifstream</code> (proposal
+<p>All files are written with C++ <code>ofstream</code> and read with <code>ifstream</code> (proposal
 requirement). They are plain text, so they can be opened in Notepad and shown during the viva.</p>
 <h2>17.1 Files</h2>
 <table>
@@ -912,7 +915,7 @@ U	USER101	Mansoor Rehman	9f2c…(32 hex salt)	5b1e…(64 hex SHA-256)</pre>
 <li><b>Missing file:</b> reported, not fatal (fresh start).</li>
 <li><b>Wrong header:</b> refused with a clear message.</li>
 <li><b>Bad lines:</b> malformed records (wrong field count, non-numbers, invalid IDs, duplicates, sender = recipient) are skipped and counted, the rest loads ("Loaded 120 messages (2 bad lines skipped)").</li>
-<li><b>Unicode paths:</b> file paths go through <code>std::filesystem::path</code> from wide strings, so folders with non-English names work.</li>
+<li><b>Unicode paths:</b> file paths go through <code>filesystem::path</code> from wide strings, so folders with non-English names work.</li>
 </ul>
 </div>
 
@@ -1087,7 +1090,7 @@ widget visible in the source. Qt Creator opens the project directly from <code>C
 <table>
 <tr><th>Decision</th><th>Why</th><th>Trade-off</th></tr>
 <tr><td>Hand-written containers in the core</td><td>Required by the DSA brief; shows pointer handling.</td><td>More code and care than using the standard library.</td></tr>
-<tr><td>Core has no Qt</td><td>DSA part is clean, portable and testable on its own.</td><td>Small conversion layer between std::string and QString.</td></tr>
+<tr><td>Core has no Qt</td><td>DSA part is clean, portable and testable on its own.</td><td>Small conversion layer between string and QString.</td></tr>
 <tr><td>Server assigns IDs and timestamps</td><td>Unique, ordered IDs across PCs; no clock disagreement; no forgery.</td><td>Sender sees a message only after the server echoes it (milliseconds on a LAN).</td></tr>
 <tr><td>Sorted insert from the tail</td><td>O(1) for normal messages, still correct for restores.</td><td>Restore of a very old message is O(k).</td></tr>
 <tr><td>Find by ID from the tail</td><td>Recent messages are the ones edited/deleted.</td><td>Editing a very old message scans further.</td></tr>
@@ -1157,7 +1160,7 @@ widget visible in the source. Qt Creator opens the project directly from <code>C
 <div class="card"><b class="t">How are message IDs unique across two PCs?</b><br>Only the server creates IDs, from one increasing counter, so they are unique and in send order.</div>
 <div class="card"><b class="t">What stops me deleting someone else's message?</b><br>The GUI disables the buttons, and the server re-checks that the requester is the sender, so even a modified client is refused.</div>
 <div class="card"><b class="t">What if the network drops?</b><br>A heartbeat detects it; the app shows a banner and reconnects automatically; the server re-sends the full history.</div>
-<div class="card"><b class="t">How is data saved?</b><br>With std::fstream into tab-separated text files; saved to a temporary file then renamed (atomic); corrupt lines are skipped when loading.</div>
+<div class="card"><b class="t">How is data saved?</b><br>With fstream into tab-separated text files; saved to a temporary file then renamed (atomic); corrupt lines are skipped when loading.</div>
 <div class="card"><b class="t">How are passwords stored?</b><br>As SHA-256 of a random salt plus the password, never in plain text.</div>
 <div class="card"><b class="t">How do you prevent memory leaks?</b><br>Every <code>new</code> node is deleted in <code>removeNode</code>/<code>clear</code>; destructors call <code>clear</code>; messages are owned by <code>unique_ptr</code>; copying lists is disabled.</div>
 <div class="card"><b class="t">How did you test it?</b><br>130 unit checks for the structures and files, and an integration test with a real server and clients covering login, send, receipts, ownership, edit/delete/undo, persistence, reconnect and offline mode.</div>
@@ -1241,22 +1244,28 @@ gh release create v1.0 MessengerChatSystem-windows.zip</pre>
 
 <!-- ============================================================ B -->
 <div class="chapter">
-<h1>Appendix B — GitHub upload status</h1>
-<p>Decisions confirmed by the project owner:</p>
+<h1>Appendix B — GitHub and team workflow</h1>
+<h2>Published repository</h2>
 <ul>
-<li>Repository visibility: <b>public</b>.</li>
-<li>Upload method: <b>GitHub CLI</b> (installed: version 2.106.1).</li>
-<li>Commit email: the owner's <b>private GitHub no-reply address</b>, so the real email stays hidden.</li>
+<li>Repository: <code>github.com/Mansoorrehman97/messenger-chat-system</code>, branch <code>main</code>. Commits use the owner's <b>private GitHub no-reply address</b>, so the real email stays hidden.</li>
+<li>Uploaded with the <b>GitHub CLI</b> (version 2.106.1). <code>.gitignore</code> keeps <code>build/</code>, <code>dist/</code>, <code>data/</code> and Qt Creator user files out.</li>
+<li><b>Release v1.0</b> carries <code>MessengerChatSystem-windows.zip</code> (35 MB): the ready-to-run folder, too large for the repository itself. Rebuilt after the <code>using namespace std</code> change.</li>
+<li>Visibility is chosen by the owner: the repository can be switched between public and private at any time (Settings → Danger Zone, or <code>gh repo edit --visibility</code>).</li>
 </ul>
-<p>Prepared:</p>
-<ul>
-<li>Local git repository on branch <code>main</code> with 44 source/doc files staged.</li>
-<li><code>.gitignore</code> excludes <code>build/</code>, <code>dist/</code>, <code>data/</code> and Qt Creator user files.</li>
-<li>Plan: source code in the repository; the ready-to-run Windows folder attached as <code>MessengerChatSystem-windows.zip</code> to a GitHub <b>Release</b> (too large for the repository itself).</li>
-</ul>
-<div class="note">The one-time GitHub sign-in (<code>gh auth login</code>) has to be completed by the account owner in the browser. After that, the commit, repository creation and push take under a minute.</div>
+<h2>Team split for the presentation</h2>
+<p>Each member explains, and uploads from their own GitHub account, one part of about 950 lines. The parts share no files, so merging causes no conflicts.</p>
+<table>
+<tr><th>#</th><th>Member</th><th>Part</th><th>Files</th></tr>
+<tr><td>1</td><td>Muhammad Shahrukh</td><td>Data structures</td><td>DoublyLinkedList.h, Stack.h, DynamicArray.h, UndoAction.h, Conversation, ChatStore, test_core.cpp</td></tr>
+<tr><td>2</td><td>Sheryaar Ahmad</td><td>OOP, files, reports</td><td>Message, User.h, FileHandler, Reports, ReportsDialog, CMakeLists.txt</td></tr>
+<tr><td>3</td><td>Abdullah Amir</td><td>Networking and server</td><td>Protocol, ChatServer, NetworkHandler, server_main.cpp, test_network.cpp</td></tr>
+<tr><td>4</td><td>Mansoor Rehman</td><td>App logic</td><td>MessengerApp, main.cpp</td></tr>
+<tr><td>5</td><td>Sultan Ali Babar</td><td>Main window</td><td>MainWindow</td></tr>
+<tr><td>6</td><td>Ameer Abdullah</td><td>GUI components</td><td>LoginDialog, InspectorPanel, ChatDelegates, Theme.h</td></tr>
+</table>
+<p><b>Team repository:</b> <code>github.com/Muhammad-Shahrukh-287/Messenger</code>. Each member pushes to a branch named <code>&lt;github-username&gt;-PR-&lt;part&gt;</code> and opens a pull request; the parts are merged into <code>main</code> in the order 1, 2, 3, 4, 6, 5. The program builds once all six parts are in.</p>
 
-<h2>Final checklist</h2>
+<h2 style="page-break-before: always">Final checklist</h2>
 <table>
 <tr><th>Item</th><th>Status</th></tr>
 <tr><td>All proposal requirements implemented</td><td>Done</td></tr>
@@ -1268,7 +1277,8 @@ gh release create v1.0 MessengerChatSystem-windows.zip</pre>
 <tr><td>README and screenshots</td><td>Done</td></tr>
 <tr><td>This documentation</td><td>Done</td></tr>
 <tr><td>Tested on two physical PCs</td><td>Not yet — to do before the demo (tested on one PC with two windows)</td></tr>
-<tr><td>Pushed to GitHub</td><td>Waiting for sign-in</td></tr>
+<tr><td>Pushed to GitHub, release zip</td><td>Done</td></tr>
+<tr><td>Team members upload their parts</td><td>In progress (team repository)</td></tr>
 </table>
 </div>
 

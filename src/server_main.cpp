@@ -3,6 +3,7 @@
 // The desktop app can also host the server itself ("Host on this PC"); this
 // executable is for running the server on a PC where nobody is chatting.
 
+#include <iostream>
 #include "net/ChatServer.h"
 #include "net/Protocol.h"
 
@@ -13,6 +14,8 @@
 #include <QTextStream>
 
 #include <csignal>
+
+using namespace std;
 
 int main(int argc, char* argv[]) {
     QCoreApplication a(argc, argv);
@@ -43,8 +46,8 @@ int main(int argc, char* argv[]) {
     if (!server.start(static_cast<quint16>(port), &err)) return 1;
     out << "Press Ctrl+C to stop. History is saved after every change." << Qt::endl;
 
-    std::signal(SIGINT, [](int) { QCoreApplication::quit(); });
-    std::signal(SIGTERM, [](int) { QCoreApplication::quit(); });
+    signal(SIGINT, [](int) { QCoreApplication::quit(); });
+    signal(SIGTERM, [](int) { QCoreApplication::quit(); });
     const int rc = a.exec();
     server.stop();
     return rc;

@@ -1,3 +1,4 @@
+#include <iostream>
 #include "ChatServer.h"
 
 #include "Protocol.h"
@@ -11,12 +12,14 @@
 #include <QRandomGenerator>
 #include <QTcpSocket>
 
+using namespace std;
+
 namespace mcs {
 
 using namespace proto;
 
 namespace {
-std::filesystem::path fsPath(const QString& p) { return std::filesystem::path(p.toStdWString()); }
+filesystem::path fsPath(const QString& p) { return filesystem::path(p.toStdWString()); }
 
 struct SeedUser { const char* id; const char* name; };
 // Prototype accounts. Password for each is "pass" + the number, e.g. USER101 / pass101.
@@ -86,7 +89,7 @@ bool ChatServer::start(quint16 port, QString* error) {
 
 void ChatServer::stop() {
     if (saveTimer_.isActive() || dirty_) saveNow();
-    for (Session* s : std::as_const(sessions_)) {
+    for (Session* s : as_const(sessions_)) {
         s->socket->disconnect(this);
         s->socket->abort();
         s->socket->deleteLater();
@@ -103,7 +106,7 @@ void ChatServer::loadOrSeed() {
     const QString usersPath = dataDir_ + "/users.dat";
     const QString storePath = dataDir_ + "/server_store.dat";
 
-    std::string err;
+    string err;
     if (!FileHandler::loadUsers(fsPath(usersPath), users_, &err) || users_.empty()) {
         users_.clear();
         for (const SeedUser& su : kSeedUsers) {
@@ -131,18 +134,18 @@ void ChatServer::scheduleSave() {
 
 void ChatServer::saveNow() {
     if (!dirty_) return;
-    std::string err;
+    string err;
     DynamicArray<KeyValue> meta;
-    meta.push({"saved_at", std::to_string(nowMs())});
+    meta.push({"saved_at", to_string(nowMs())});
     if (FileHandler::saveStore(fsPath(dataDir_ + "/server_store.dat"), store_, meta, &err))
         dirty_ = false;
     else
         emit log("Save failed: " + QString::fromStdString(err));
 }
 
-User* ChatServer::findUser(const std::string& id) {
+User* ChatServer::findUser(const string& id) {
     long i = linearSearch(users_, [&](const User& u) { return u.id() == id; });
-    return i < 0 ? nullptr : &users_[static_cast<std::size_t>(i)];
+    return i < 0 ? nullptr : &users_[static_cast<size_t>(i)];
 }
 
 void ChatServer::onNewConnection() {
@@ -282,17 +285,17 @@ void ChatServer::handleHello(Session& s, const QJsonObject& p) {
 
 void ChatServer::handleSend(Session& s, const QJsonObject& p) {
     const QString to = p.value("to").toString();
-    const std::string text = ss(p.value("content").toString());
+    const string text = ss(p.value("content").toString());
     const QJsonValue tempId = p.value("tempId");
-    std::string why;
+    string why;
     if (!findUser(ss(to)) || to == s.user) { sendError(s, "Unknown recipient.", tempId); return; }
     if (!Message::validateContent(text, &why)) { sendError(s, QString::fromStdString(why), tempId); return; }
 
-    const std::uint64_t id = store_.allocateId();
-    MessagePtr m = std::make_unique<TextMessage>(id, ss(s.user), ss(to), text, nowMs());
+    const uint64_t id = store_.allocateId();
+    MessagePtr m = make_unique<TextMessage>(id, ss(s.user), ss(to), text, nowMs());
     if (online_.contains(to)) m->setStatus(DeliveryStatus::Delivered);
     const QJsonObject mj = messageToJson(*m);
-    store_.addMessage(std::move(m));
+    store_.addMessage(move(m));
     scheduleSave();
 
     sendTo(s.socket, {{"t", NewMessage}, {"msg", mj}, {"tempId", tempId}});
@@ -301,11 +304,11 @@ void ChatServer::handleSend(Session& s, const QJsonObject& p) {
 
 void ChatServer::handleEdit(Session& s, const QJsonObject& p) {
     const QJsonValue ref = p.value("id");
-    const std::uint64_t id = ref.toString().toULongLong();
+    const uint64_t id = ref.toString().toULongLong();
     Message* m = store_.findMessage(id);
     if (!m) { sendError(s, "That message no longer exists.", ref); return; }
     if (!m->isOwnedBy(ss(s.user))) { sendError(s, "You can only edit your own messages.", ref); return; }
-    std::string why;
+    string why;
     if (!m->setContent(ss(p.value("content").toString()), nowMs(), &why)) {
         sendError(s, QString::fromStdString(why), ref);
         return;
@@ -321,7 +324,7 @@ void ChatServer::handleEdit(Session& s, const QJsonObject& p) {
 
 void ChatServer::handleDelete(Session& s, const QJsonObject& p) {
     const QJsonValue ref = p.value("id");
-    const std::uint64_t id = ref.toString().toULongLong();
+    const uint64_t id = ref.toString().toULongLong();
     Message* m = store_.findMessage(id);
     if (!m) { sendError(s, "That message no longer exists.", ref); return; }
     if (!m->isOwnedBy(ss(s.user))) { sendError(s, "You can only delete your own messages.", ref); return; }
@@ -344,7 +347,7 @@ void ChatServer::handleRestore(Session& s, const QJsonObject& p) {
     if (store_.findMessage(m->id())) { sendError(s, "Message already exists.", ref); return; }
     const QJsonObject mj = messageToJson(*m);
     const QString recipient = qs(m->recipient());
-    store_.addMessage(std::move(m));
+    store_.addMessage(move(m));
     scheduleSave();
     QJsonObject out{{"t", Restored}, {"msg", mj}};
     sendTo(s.socket, out);
@@ -359,11 +362,11 @@ void ChatServer::handleTyping(Session& s, const QJsonObject& p) {
 
 void ChatServer::handleRead(Session& s, const QJsonObject& p) {
     const QString peer = p.value("peer").toString();
-    const std::uint64_t upTo = p.value("upTo").toString().toULongLong();
+    const uint64_t upTo = p.value("upTo").toString().toULongLong();
     Conversation* c = store_.find(ss(s.user), ss(peer));
     if (!c) return;
     QJsonArray ids;
-    const std::string peerId = ss(peer);
+    const string peerId = ss(peer);
     c->messages().forEach([&](const MessagePtr& m) {
         if (m->sender() == peerId && m->id() <= upTo && m->status() != DeliveryStatus::Read) {
             m->setStatus(DeliveryStatus::Read);

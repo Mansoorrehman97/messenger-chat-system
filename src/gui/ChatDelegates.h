@@ -2,7 +2,10 @@
 // Custom painting for chat bubbles and the conversation list.
 #pragma once
 
+#include <iostream>
 #include <QStyledItemDelegate>
+
+using namespace std;
 
 class QListView;
 

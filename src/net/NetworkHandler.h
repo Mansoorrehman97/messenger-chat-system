@@ -3,10 +3,13 @@
 // link with a ping/pong heartbeat (a pulled cable does not always raise an error).
 #pragma once
 
+#include <iostream>
 #include <QJsonObject>
 #include <QObject>
 #include <QTcpSocket>
 #include <QTimer>
+
+using namespace std;
 
 namespace mcs {
 

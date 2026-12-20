@@ -1,7 +1,10 @@
 // ReportsDialog.h
 #pragma once
 
+#include <iostream>
 #include <QDialog>
+
+using namespace std;
 
 namespace mcs {
 

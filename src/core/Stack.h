@@ -2,9 +2,12 @@
 // Hand-written LIFO stack (singly linked) used by the undo engine.
 #pragma once
 
+#include <iostream>
 #include <cstddef>
 #include <stdexcept>
 #include <utility>
+
+using namespace std;
 
 namespace mcs {
 
@@ -13,7 +16,7 @@ class Stack {
 public:
     // capacity 0 = unlimited. When full, the oldest (bottom) entry is dropped
     // so undo history cannot grow without bound.
-    explicit Stack(std::size_t capacity = 0) : capacity_(capacity) {}
+    explicit Stack(size_t capacity = 0) : capacity_(capacity) {}
     ~Stack() { clear(); }
 
     Stack(const Stack&) = delete;
@@ -21,16 +24,16 @@ public:
 
     // O(1) (O(n) only when the capacity limit forces the bottom out).
     void push(T value) {
-        top_ = new Link{std::move(value), top_};
+        top_ = new Link{move(value), top_};
         ++size_;
         if (capacity_ && size_ > capacity_) dropBottom();
     }
 
     // O(1)
     T pop() {
-        if (!top_) throw std::underflow_error("pop on empty stack");
+        if (!top_) throw underflow_error("pop on empty stack");
         Link* old = top_;
-        T value = std::move(old->value);
+        T value = move(old->value);
         top_ = old->below;
         delete old;
         --size_;
@@ -39,13 +42,13 @@ public:
 
     // O(1)
     const T& peek() const {
-        if (!top_) throw std::underflow_error("peek on empty stack");
+        if (!top_) throw underflow_error("peek on empty stack");
         return top_->value;
     }
 
     bool empty() const { return top_ == nullptr; }
-    std::size_t size() const { return size_; }
-    std::size_t capacity() const { return capacity_; }
+    size_t size() const { return size_; }
+    size_t capacity() const { return capacity_; }
 
     // Visit from top to bottom (for the DSA inspector).
     template <typename F>
@@ -78,8 +81,8 @@ private:
     }
 
     Link* top_ = nullptr;
-    std::size_t size_ = 0;
-    std::size_t capacity_ = 0;
+    size_t size_ = 0;
+    size_t capacity_ = 0;
 };
 
 } // namespace mcs

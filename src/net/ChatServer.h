@@ -4,6 +4,7 @@
 // forwards packets to the right recipient and saves everything to disk.
 #pragma once
 
+#include <iostream>
 #include "core/ChatStore.h"
 #include "core/DynamicArray.h"
 #include "core/User.h"
@@ -13,6 +14,8 @@
 #include <QObject>
 #include <QTcpServer>
 #include <QTimer>
+
+using namespace std;
 
 class QTcpSocket;
 
@@ -29,7 +32,7 @@ public:
     bool isListening() const { return server_.isListening(); }
     quint16 port() const { return server_.serverPort(); }
     int onlineCount() const { return online_.size(); }
-    std::size_t messageCount() const { return store_.totalMessages(); }
+    size_t messageCount() const { return store_.totalMessages(); }
 
     // Non-loopback IPv4 addresses of this PC (shown so the other PC knows what to type).
     static QStringList localAddresses();
@@ -64,7 +67,7 @@ private:
     void sendError(Session& s, const QString& text, const QJsonValue& ref = {});
     void broadcastPresence(const QString& user, bool online);
 
-    User* findUser(const std::string& id);
+    User* findUser(const string& id);
     void loadOrSeed();
     void scheduleSave();
     void saveNow();

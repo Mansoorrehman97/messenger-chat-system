@@ -1,3 +1,4 @@
+#include <iostream>
 #include "LoginDialog.h"
 
 #include "app/MessengerApp.h"
@@ -16,6 +17,8 @@
 #include <QSettings>
 #include <QSpinBox>
 #include <QVBoxLayout>
+
+using namespace std;
 
 namespace mcs {
 

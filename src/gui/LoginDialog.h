@@ -1,7 +1,10 @@
 // LoginDialog.h
 #pragma once
 
+#include <iostream>
 #include <QDialog>
+
+using namespace std;
 
 class QComboBox;
 class QLabel;

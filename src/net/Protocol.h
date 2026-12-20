@@ -3,12 +3,15 @@
 // Every packet has a "t" (type) field. See README for the full table.
 #pragma once
 
+#include <iostream>
 #include "core/Message.h"
 
 #include <QByteArray>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QString>
+
+using namespace std;
 
 namespace mcs::proto {
 
@@ -48,7 +51,7 @@ QJsonObject messageToJson(const Message& m);
 // Validates every field; returns nullptr on bad data.
 MessagePtr messageFromJson(const QJsonObject& o, QString* error = nullptr);
 
-inline QString qs(const std::string& s) { return QString::fromStdString(s); }
-inline std::string ss(const QString& s) { return s.toStdString(); }
+inline QString qs(const string& s) { return QString::fromStdString(s); }
+inline string ss(const QString& s) { return s.toStdString(); }
 
 } // namespace mcs::proto

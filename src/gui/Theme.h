@@ -2,8 +2,11 @@
 // Colours and the Qt style sheet. Navy palette to match the project slides.
 #pragma once
 
+#include <iostream>
 #include <QColor>
 #include <QString>
+
+using namespace std;
 
 namespace mcs::theme {
 

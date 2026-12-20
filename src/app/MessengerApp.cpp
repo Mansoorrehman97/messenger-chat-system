@@ -1,3 +1,4 @@
+#include <iostream>
 #include "MessengerApp.h"
 
 #include "core/FileHandler.h"
@@ -12,12 +13,14 @@
 #include <QJsonArray>
 #include <QProcessEnvironment>
 
+using namespace std;
+
 namespace mcs {
 
 using namespace proto;
 
 namespace {
-std::filesystem::path fsPath(const QString& p) { return std::filesystem::path(p.toStdWString()); }
+filesystem::path fsPath(const QString& p) { return filesystem::path(p.toStdWString()); }
 constexpr int kReconnectMs = 3000;
 constexpr char kSep = '\x1f';  // separates contacts inside one cache metadata value
 } // namespace
@@ -267,7 +270,7 @@ void MessengerApp::handleWelcome(const QJsonObject& p) {
 
     // The server copy is authoritative: rebuild the local mirror from it.
     QHash<QString, int> unread;
-    for (std::size_t i = 0; i < store_.conversationCount(); ++i) {
+    for (size_t i = 0; i < store_.conversationCount(); ++i) {
         Conversation* c = store_.conversationAt(i);
         unread[QString::fromStdString(c->key())] = c->unread;
     }
@@ -275,10 +278,10 @@ void MessengerApp::handleWelcome(const QJsonObject& p) {
     int bad = 0;
     for (const QJsonValue& v : p.value("messages").toArray()) {
         MessagePtr m = messageFromJson(v.toObject());
-        if (!m || !store_.addMessage(std::move(m))) ++bad;
+        if (!m || !store_.addMessage(move(m))) ++bad;
     }
     ensureContactConversations();
-    for (std::size_t i = 0; i < store_.conversationCount(); ++i) {
+    for (size_t i = 0; i < store_.conversationCount(); ++i) {
         Conversation* c = store_.conversationAt(i);
         c->unread = unread.value(QString::fromStdString(c->key()), 0);
     }
@@ -311,8 +314,8 @@ void MessengerApp::handleNewMessage(const QJsonObject& p, bool restored) {
     const QString preview = QString::fromStdString(m->content()).left(80);
 
     Conversation& conv = store_.getOrCreate(m->sender(), m->recipient());
-    if (!conv.add(std::move(m))) return;  // duplicate (already have it)
-    const std::size_t scanned = conv.lastScan();
+    if (!conv.add(move(m))) return;  // duplicate (already have it)
+    const size_t scanned = conv.lastScan();
     logOp(QString("DLL.insertSorted #%1 into chat with %2: walked back %3 node(s)%4")
               .arg(id).arg(peer).arg(scanned)
               .arg(scanned == 0 ? " -> O(1) tail append" : " -> restored into the middle"));
@@ -344,7 +347,7 @@ void MessengerApp::handleEdited(const QJsonObject& p) {
     Conversation* c = nullptr;
     Message* m = store_.findMessage(id, &c);
     if (!m) return;
-    const std::size_t scanned = c->lastScan();
+    const size_t scanned = c->lastScan();
     m->setContent(p.value("content").toString().toStdString(), 0);
     m->setEditedAt(p.value("editedAt").toString().toLongLong());
     logOp(QString("Edit #%1: located by linear scan from tail (%2 node(s) visited)").arg(id).arg(scanned));
@@ -436,7 +439,7 @@ QStringList MessengerApp::sortedPeers(ConversationSort by) {
 
 bool MessengerApp::sendMessage(const QString& peer, const QString& text, QString* error) {
     if (!isOnline()) { if (error) *error = "You are offline. Messages can be sent once the connection is back."; return false; }
-    std::string why;
+    string why;
     if (!Message::validateContent(text.toStdString(), &why)) { if (error) *error = QString::fromStdString(why); return false; }
     if (peer.isEmpty() || peer == me_) { if (error) *error = "Pick a conversation first."; return false; }
     const QString tempId = QString("t%1").arg(++tempCounter_);
@@ -455,7 +458,7 @@ bool MessengerApp::editMessage(quint64 id, const QString& text, QString* error) 
     Message* m = store_.findMessage(id);
     if (!m) { if (error) *error = "That message no longer exists."; return false; }
     if (!m->isOwnedBy(me_.toStdString())) { if (error) *error = "You can only edit your own messages."; return false; }
-    std::string why;
+    string why;
     if (!Message::validateContent(text.toStdString(), &why)) { if (error) *error = QString::fromStdString(why); return false; }
     if (text.toStdString() == m->content()) { if (error) *error = "No changes to save."; return false; }
     UndoAction a;
@@ -478,7 +481,7 @@ bool MessengerApp::deleteMessage(quint64 id, QString* error) {
     a.type = UndoType::Delete;
     a.messageId = id;
     a.peer = peerOf(*m).toStdString();
-    a.snapshot = std::shared_ptr<const Message>(m->clone());  // polymorphic deep copy
+    a.snapshot = shared_ptr<const Message>(m->clone());  // polymorphic deep copy
     pendingDeletes_.insert(id, a);
     net_->send({{"t", Delete}, {"id", QString::number(id)}});
     return true;
@@ -522,7 +525,7 @@ bool MessengerApp::undo(QString* done, QString* error) {
 
 void MessengerApp::pushUndo(UndoAction a) {
     const QString d = QString::fromStdString(a.describe());
-    undo_.push(std::move(a));
+    undo_.push(move(a));
     logOp(QString("Stack.push %1 (size %2/%3)").arg(d).arg(undo_.size()).arg(undo_.capacity()));
     emit undoStackChanged();
 }
@@ -551,7 +554,7 @@ void MessengerApp::sendReadReceipt(const QString& peer) {
     Conversation* c = conversationWith(peer);
     if (!c) return;
     // Walk backwards to the newest message the peer sent that is not yet read.
-    const std::string p = peer.toStdString();
+    const string p = peer.toStdString();
     for (Node<MessagePtr>* n = c->messages().tail(); n; n = n->prev) {
         if (n->data->sender() == p) {
             if (n->data->status() != DeliveryStatus::Read)
@@ -593,7 +596,7 @@ DynamicArray<SearchHit> MessengerApp::search(const QString& query, SearchField f
 bool MessengerApp::exportConversation(const QString& peer, const QString& path, QString* error) {
     Conversation* c = conversationWith(peer);
     if (!c) { if (error) *error = "No conversation selected."; return false; }
-    std::string err;
+    string err;
     if (!FileHandler::exportConversation(fsPath(path), *c, me_.toStdString(), &err)) {
         if (error) *error = QString::fromStdString(err);
         return false;
@@ -623,13 +626,13 @@ void MessengerApp::saveCache() {
     meta.push({"name", myName_.toStdString()});
     meta.push({"salt", salt.toStdString()});
     meta.push({"hash", ChatServer::hashPassword(salt, password_).toStdString()});
-    std::string contacts;
+    string contacts;
     for (const Contact& c : contacts_) {
         if (!contacts.empty()) contacts += kSep;
         contacts += c.id.toStdString() + "=" + c.name.toStdString();
     }
     meta.push({"contacts", contacts});
-    std::string err;
+    string err;
     if (!FileHandler::saveStore(fsPath(dataDir() + "/cache_" + me_ + ".dat"), store_, meta, &err))
         logOp("Cache save failed: " + QString::fromStdString(err));
 }
@@ -638,7 +641,7 @@ bool MessengerApp::loadCache(const QString& user, const QString& password, QStri
     ChatStore tmp;
     DynamicArray<KeyValue> meta;
     LoadReport rep;
-    std::string err;
+    string err;
     const QString path = dataDir() + "/cache_" + user + ".dat";
     if (!FileHandler::loadStore(fsPath(path), tmp, &meta, &rep, &err)) {
         if (error) *error = "No saved history for " + user + " on this computer.";
@@ -652,7 +655,7 @@ bool MessengerApp::loadCache(const QString& user, const QString& password, QStri
     }
     store_.clear();
     // Move every message across (re-validating through the normal add path).
-    for (std::size_t i = 0; i < tmp.conversationCount(); ++i)
+    for (size_t i = 0; i < tmp.conversationCount(); ++i)
         tmp.conversationAt(i)->messages().forEach([&](const MessagePtr& m) { store_.addMessage(m->clone()); });
 
     myName_ = QString::fromStdString(FileHandler::metaValue(meta, "name"));

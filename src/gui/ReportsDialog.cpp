@@ -1,3 +1,4 @@
+#include <iostream>
 #include "ReportsDialog.h"
 
 #include "Theme.h"
@@ -12,6 +13,8 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 
+using namespace std;
+
 namespace mcs {
 
 namespace {
@@ -19,7 +22,7 @@ namespace {
 // Bar chart of messages per hour of day.
 class HourChart : public QWidget {
 public:
-    explicit HourChart(const std::size_t* hist, QWidget* parent = nullptr) : QWidget(parent) {
+    explicit HourChart(const size_t* hist, QWidget* parent = nullptr) : QWidget(parent) {
         for (int i = 0; i < 24; ++i) h_[i] = hist[i];
         setMinimumHeight(170);
     }
@@ -28,7 +31,7 @@ protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
-        std::size_t mx = 1;
+        size_t mx = 1;
         int peak = 0;
         for (int i = 0; i < 24; ++i)
             if (h_[i] > mx) { mx = h_[i]; peak = i; }
@@ -54,7 +57,7 @@ protected:
     }
 
 private:
-    std::size_t h_[24] = {};
+    size_t h_[24] = {};
 };
 
 QFrame* card(const QString& value, const QString& label) {
@@ -77,7 +80,7 @@ QLabel* heading(const QString& t) {
     return l;
 }
 
-QString when(std::int64_t ms) {
+QString when(int64_t ms) {
     return ms ? QString::fromStdString(formatTime(ms, "%d %b %Y  %H:%M")) : QString("-");
 }
 
@@ -119,7 +122,7 @@ ReportsDialog::ReportsDialog(MessengerApp* app, QWidget* parent) : QDialog(paren
     table->setSelectionMode(QAbstractItemView::NoSelection);
     table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     for (int c = 1; c < 6; ++c) table->horizontalHeader()->setSectionResizeMode(c, QHeaderView::ResizeToContents);
-    for (std::size_t i = 0; i < r.conversations.size(); ++i) {
+    for (size_t i = 0; i < r.conversations.size(); ++i) {
         const ConversationReport& cr = r.conversations[i];
         const QString peer = QString::fromStdString(cr.peer);
         const QStringList cells = {app->nameOf(peer) + "  (" + peer + ")", QString::number(cr.total),
@@ -148,7 +151,7 @@ ReportsDialog::ReportsDialog(MessengerApp* app, QWidget* parent) : QDialog(paren
     auto* right = new QVBoxLayout;
     right->addWidget(heading("Most used words"));
     QString words;
-    for (std::size_t i = 0; i < r.topWords.size(); ++i)
+    for (size_t i = 0; i < r.topWords.size(); ++i)
         words += QString("%1.  %2  <span style='color:#8f9bc7'>×%3</span><br>")
                      .arg(i + 1).arg(QString::fromStdString(r.topWords[i].word).toHtmlEscaped()).arg(r.topWords[i].count);
     auto* wl = new QLabel(words.isEmpty() ? QString("<span style='color:#8f9bc7'>No messages yet.</span>") : words);

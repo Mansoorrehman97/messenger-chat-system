@@ -1,11 +1,14 @@
+#include <iostream>
 #include "Reports.h"
 
 #include <ctime>
 
+using namespace std;
+
 namespace mcs {
 
 namespace {
-bool isStopWord(const std::string& w) {
+bool isStopWord(const string& w) {
     static const char* stop[] = {"the", "and", "you", "are", "for", "was", "but", "not", "with",
                                  "this", "that", "have", "has", "had", "its", "it's", "can",
                                  "will", "your", "what", "how", "who", "all", "our", "out",
@@ -16,13 +19,13 @@ bool isStopWord(const std::string& w) {
     return false;
 }
 
-void countWords(const std::string& text, DynamicArray<WordCount>& counts) {
-    std::string cur;
+void countWords(const string& text, DynamicArray<WordCount>& counts) {
+    string cur;
     auto flush = [&]() {
         if (cur.size() >= 3 && !isStopWord(cur)) {
             long i = linearSearch(counts, [&](const WordCount& wc) { return wc.word == cur; });
             if (i < 0) counts.push({cur, 1});
-            else ++counts[static_cast<std::size_t>(i)].count;
+            else ++counts[static_cast<size_t>(i)].count;
         }
         cur.clear();
     };
@@ -37,10 +40,10 @@ void countWords(const std::string& text, DynamicArray<WordCount>& counts) {
 }
 } // namespace
 
-UserReport buildReport(const ChatStore& store, const std::string& me) {
+UserReport buildReport(const ChatStore& store, const string& me) {
     UserReport r;
     r.user = me;
-    std::size_t totalChars = 0;
+    size_t totalChars = 0;
     DynamicArray<WordCount> words;
 
     DynamicArray<Conversation*> convs = store.conversationsFor(me);
@@ -58,8 +61,8 @@ UserReport buildReport(const ChatStore& store, const std::string& me) {
 
             totalChars += m->content().size();
             if (m->content().size() > r.longest) r.longest = m->content().size();
-            std::time_t t = static_cast<std::time_t>(m->timestamp() / 1000);
-            std::tm tmv{};
+            time_t t = static_cast<time_t>(m->timestamp() / 1000);
+            tm tmv{};
 #ifdef _WIN32
             localtime_s(&tmv, &t);
 #else
@@ -81,7 +84,7 @@ UserReport buildReport(const ChatStore& store, const std::string& me) {
         if (a.count != b.count) return a.count > b.count;
         return a.word < b.word;
     });
-    for (std::size_t i = 0; i < words.size() && i < 10; ++i) r.topWords.push(words[i]);
+    for (size_t i = 0; i < words.size() && i < 10; ++i) r.topWords.push(words[i]);
     return r;
 }
 

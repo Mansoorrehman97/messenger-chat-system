@@ -6,6 +6,7 @@
 //   --port 5050  --auto   (log in immediately)
 //   --snapshot out.png [--snapshot-delay 2500] [--snapshot-reports reports.png] [--quit-after-snapshot]
 
+#include <iostream>
 #include "app/MessengerApp.h"
 #include "gui/LoginDialog.h"
 #include "gui/MainWindow.h"
@@ -20,6 +21,8 @@
 #include <QTimer>
 
 #include <functional>
+
+using namespace std;
 
 using namespace mcs;
 
@@ -67,7 +70,7 @@ int main(int argc, char* argv[]) {
     QPointer<MainWindow> window;
     bool firstLogin = true;
 
-    std::function<void()> showLogin;
+    function<void()> showLogin;
     showLogin = [&]() {
         LoginDialog dlg(&app);
         if (firstLogin) {

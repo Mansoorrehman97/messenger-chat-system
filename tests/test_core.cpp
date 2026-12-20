@@ -1,6 +1,7 @@
 // Unit tests for the hand-written data structures, algorithms and file handling.
 // No framework needed: each CHECK prints on failure and the exit code is the failure count.
 
+#include <iostream>
 #include "core/ChatStore.h"
 #include "core/DoublyLinkedList.h"
 #include "core/DynamicArray.h"
@@ -16,34 +17,36 @@
 #include <string>
 #include <vector>
 
+using namespace std;
+
 using namespace mcs;
 
 static int g_fail = 0, g_pass = 0;
 #define CHECK(cond)                                                              \
     do {                                                                         \
         if (cond) ++g_pass;                                                      \
-        else { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } \
+        else { ++g_fail; printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } \
     } while (0)
 
 template <typename T>
-static std::string forward(const DoublyLinkedList<T>& l) {
-    std::string s;
-    l.forEach([&](const T& v) { s += std::to_string(v) + ","; });
+static string forward(const DoublyLinkedList<T>& l) {
+    string s;
+    l.forEach([&](const T& v) { s += to_string(v) + ","; });
     return s;
 }
 template <typename T>
-static std::string backward(const DoublyLinkedList<T>& l) {
-    std::string s;
-    l.forEachReverse([&](const T& v) { s += std::to_string(v) + ","; });
+static string backward(const DoublyLinkedList<T>& l) {
+    string s;
+    l.forEachReverse([&](const T& v) { s += to_string(v) + ","; });
     return s;
 }
 
-static MessagePtr msg(std::uint64_t id, const char* from, const char* to, const char* text, std::int64_t ts = 0) {
-    return std::make_unique<TextMessage>(id, from, to, text, ts ? ts : 1700000000000LL + std::int64_t(id) * 60000);
+static MessagePtr msg(uint64_t id, const char* from, const char* to, const char* text, int64_t ts = 0) {
+    return make_unique<TextMessage>(id, from, to, text, ts ? ts : 1700000000000LL + int64_t(id) * 60000);
 }
 
 static void testLinkedList() {
-    std::puts("DoublyLinkedList");
+    puts("DoublyLinkedList");
     DoublyLinkedList<int> l;
     CHECK(l.empty() && !l.head() && !l.tail());
     l.pushBack(2); l.pushBack(3); l.pushFront(1);
@@ -85,12 +88,12 @@ static void testLinkedList() {
     CHECK(s.lastScanCount() == s.size());
 
     // move
-    DoublyLinkedList<int> moved(std::move(s));
+    DoublyLinkedList<int> moved(move(s));
     CHECK(s.empty() && moved.size() == 6);
 }
 
 static void testStack() {
-    std::puts("Stack");
+    puts("Stack");
     Stack<int> st;
     CHECK(st.empty());
     st.push(1); st.push(2); st.push(3);
@@ -98,19 +101,19 @@ static void testStack() {
     CHECK(st.pop() == 3 && st.pop() == 2 && st.pop() == 1);
     CHECK(st.empty());
     bool threw = false;
-    try { st.pop(); } catch (const std::underflow_error&) { threw = true; }
+    try { st.pop(); } catch (const underflow_error&) { threw = true; }
     CHECK(threw);
 
     Stack<int> capped(3);
     for (int i = 1; i <= 5; ++i) capped.push(i);
     CHECK(capped.size() == 3);
-    std::string order;
-    capped.forEachFromTop([&](int v) { order += std::to_string(v); });
+    string order;
+    capped.forEachFromTop([&](int v) { order += to_string(v); });
     CHECK(order == "543");  // oldest (1, 2) were dropped from the bottom
 }
 
 static void testArrayAndSort() {
-    std::puts("DynamicArray + mergeSort + linearSearch");
+    puts("DynamicArray + mergeSort + linearSearch");
     DynamicArray<int> a;
     for (int i = 0; i < 100; ++i) a.push(i);
     CHECK(a.size() == 100 && a[99] == 99);
@@ -119,16 +122,16 @@ static void testArrayAndSort() {
     CHECK(linearSearch(a, [](int v) { return v == 50; }) == 49);
     CHECK(linearSearch(a, [](int v) { return v == -1; }) == -1);
 
-    std::mt19937 rng(42);
+    mt19937 rng(42);
     for (int round = 0; round < 50; ++round) {
         DynamicArray<int> r;
-        std::vector<int> ref;
+        vector<int> ref;
         const int n = int(rng() % 200);
         for (int i = 0; i < n; ++i) { int v = int(rng() % 50); r.push(v); ref.push_back(v); }
         mergeSort(r, [](int x, int y) { return x < y; });
-        std::sort(ref.begin(), ref.end());
+        sort(ref.begin(), ref.end());
         bool same = true;
-        for (int i = 0; i < n; ++i) same = same && r[std::size_t(i)] == ref[std::size_t(i)];
+        for (int i = 0; i < n; ++i) same = same && r[size_t(i)] == ref[size_t(i)];
         CHECK(same);
     }
 
@@ -144,13 +147,13 @@ static void testArrayAndSort() {
 }
 
 static void testMessagesAndConversation() {
-    std::puts("Message / Conversation / ChatStore");
+    puts("Message / Conversation / ChatStore");
     TextMessage t(1, "USER101", "USER102", "hello", 1700000000000LL);
-    std::string err;
+    string err;
     CHECK(!t.setContent("   ", 5, &err) && !err.empty() && t.content() == "hello");
-    CHECK(!t.setContent(std::string(Message::kMaxLength + 1, 'x'), 5));
+    CHECK(!t.setContent(string(Message::kMaxLength + 1, 'x'), 5));
     CHECK(t.setContent("hi there", 5) && t.isEdited());
-    CHECK(t.display().find("USER101: hi there") != std::string::npos);
+    CHECK(t.display().find("USER101: hi there") != string::npos);
     MessagePtr c = t.clone();  // polymorphic copy
     CHECK(c->kind() == MessageKind::Text && c->content() == "hi there");
     SystemMessage sys(2, "USER101", "USER102", "note", 1);
@@ -173,9 +176,9 @@ static void testMessagesAndConversation() {
     // restore into the middle keeps ID order
     MessagePtr removed = conv->remove(2);
     CHECK(removed && conv->size() == 2);
-    conv->add(std::move(removed));
-    std::string ids;
-    conv->messages().forEach([&](const MessagePtr& m) { ids += std::to_string(m->id()); });
+    conv->add(move(removed));
+    string ids;
+    conv->messages().forEach([&](const MessagePtr& m) { ids += to_string(m->id()); });
     CHECK(ids == "124");
 
     AlgoStats st;
@@ -202,12 +205,12 @@ static void testMessagesAndConversation() {
 }
 
 static void testUndoRecords() {
-    std::puts("UndoAction on Stack");
+    puts("UndoAction on Stack");
     Stack<UndoAction> st(50);
     UndoAction send; send.type = UndoType::Send; send.messageId = 7; send.peer = "USER102";
     UndoAction edit; edit.type = UndoType::Edit; edit.messageId = 7; edit.previousContent = "old";
     UndoAction del; del.type = UndoType::Delete; del.messageId = 7;
-    del.snapshot = std::shared_ptr<const Message>(msg(7, "USER101", "USER102", "keep me"));
+    del.snapshot = shared_ptr<const Message>(msg(7, "USER101", "USER102", "keep me"));
     st.push(send); st.push(edit); st.push(del);
     UndoAction top = st.pop();
     CHECK(top.type == UndoType::Delete && top.snapshot && top.snapshot->content() == "keep me");
@@ -217,10 +220,10 @@ static void testUndoRecords() {
 }
 
 static void testFiles() {
-    std::puts("FileHandler");
+    puts("FileHandler");
     CHECK(FileHandler::unescape(FileHandler::escape("a\tb\nc\\d\r")) == "a\tb\nc\\d\r");
 
-    namespace fs = std::filesystem;
+    namespace fs = filesystem;
     fs::path dir = fs::temp_directory_path() / "mcs_test_files";
     fs::remove_all(dir);
     fs::create_directories(dir);
@@ -230,10 +233,10 @@ static void testFiles() {
     auto m2 = msg(2, "USER102", "USER101", "Urdu: \xD8\xB3\xD9\x84\xD8\xA7\xD9\x85");  // UTF-8 bytes
     m2->setEditedAt(99);
     m2->forceStatus(DeliveryStatus::Read);
-    a.addMessage(std::move(m2));
+    a.addMessage(move(m2));
     DynamicArray<KeyValue> meta;
     meta.push({"hash", "abc\tdef"});
-    std::string err;
+    string err;
     CHECK(FileHandler::saveStore(dir / "store.dat", a, meta, &err));
     CHECK(!fs::exists(dir / "store.dat.tmp"));
 
@@ -251,10 +254,10 @@ static void testFiles() {
 
     // corrupt lines are skipped, not fatal
     {
-        std::FILE* f = std::fopen((dir / "bad.dat").string().c_str(), "wb");
-        std::fputs("MCS-STORE 1\nM\tnot-a-number\t0\tUSER101\tUSER102\t1\t0\t0\tx\ngarbage\n"
+        FILE* f = fopen((dir / "bad.dat").string().c_str(), "wb");
+        fputs("MCS-STORE 1\nM\tnot-a-number\t0\tUSER101\tUSER102\t1\t0\t0\tx\ngarbage\n"
                    "M\t5\t0\tUSER101\tUSER102\t1700000000000\t0\t0\tok\n", f);
-        std::fclose(f);
+        fclose(f);
     }
     ChatStore c;
     CHECK(FileHandler::loadStore(dir / "bad.dat", c, nullptr, &rep, &err));
@@ -284,6 +287,6 @@ int main() {
     testMessagesAndConversation();
     testUndoRecords();
     testFiles();
-    std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail;
 }

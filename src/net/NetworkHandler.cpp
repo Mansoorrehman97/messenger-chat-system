@@ -1,8 +1,11 @@
+#include <iostream>
 #include "NetworkHandler.h"
 
 #include "Protocol.h"
 
 #include <QDateTime>
+
+using namespace std;
 
 namespace mcs {
 

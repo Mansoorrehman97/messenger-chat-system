@@ -1,3 +1,4 @@
+#include <iostream>
 #include "InspectorPanel.h"
 
 #include "app/MessengerApp.h"
@@ -8,6 +9,8 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
+using namespace std;
+
 namespace mcs {
 
 namespace {
@@ -16,7 +19,7 @@ QLabel* section(const QString& text) {
     l->setObjectName("sectionTitle");
     return l;
 }
-QString clip(const std::string& s, int n) {
+QString clip(const string& s, int n) {
     QString q = QString::fromStdString(s);
     q.replace('\n', ' ');
     return q.size() > n ? q.left(n - 1) + QStringLiteral("…") : q;
@@ -152,8 +155,8 @@ void InspectorPanel::refresh() {
             .arg(cur ? "color:#0b1437; background:#ffc94d; font-weight:bold;" : "color:#a8b8ff;")
             .arg(n->data->id());
     };
-    const std::size_t n = list.size();
-    std::size_t i = 0;
+    const size_t n = list.size();
+    size_t i = 0;
     for (Node<MessagePtr>* node = list.head(); node; node = node->next, ++i) {
         const bool edge = i < 3 || i + 3 >= n;
         const bool isCursor = node->data->id() == cursor_;

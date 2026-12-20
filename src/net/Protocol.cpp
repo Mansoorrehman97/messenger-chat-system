@@ -1,9 +1,12 @@
+#include <iostream>
 #include "Protocol.h"
 
 #include "core/User.h"
 
 #include <QJsonDocument>
 #include <QJsonParseError>
+
+using namespace std;
 
 namespace mcs::proto {
 
@@ -50,11 +53,11 @@ MessagePtr messageFromJson(const QJsonObject& o, QString* error) {
     const int status = o.value("status").toInt(0);
     if (kind < 0 || kind > 1) return fail("bad kind");
     if (status < 0 || status > 2) return fail("bad status");
-    const std::string from = ss(o.value("from").toString());
-    const std::string to = ss(o.value("to").toString());
-    const std::string text = ss(o.value("text").toString());
+    const string from = ss(o.value("from").toString());
+    const string to = ss(o.value("to").toString());
+    const string text = ss(o.value("text").toString());
     if (!User::isValidId(from) || !User::isValidId(to) || from == to) return fail("bad participants");
-    std::string why;
+    string why;
     if (!Message::validateContent(text, &why)) return fail(QString::fromStdString(why));
     MessagePtr m = makeMessage(static_cast<MessageKind>(kind), id, from, to, text, ts);
     m->setEditedAt(edited);

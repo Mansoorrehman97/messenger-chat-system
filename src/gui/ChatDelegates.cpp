@@ -1,3 +1,4 @@
+#include <iostream>
 #include "ChatDelegates.h"
 
 #include "Theme.h"
@@ -9,6 +10,8 @@
 #include <QTextLayout>
 
 #include <cmath>
+
+using namespace std;
 
 namespace mcs {
 
@@ -47,7 +50,7 @@ QSizeF layoutText(QTextLayout& layout, qreal width) {
         maxW = qMax(maxW, line.naturalTextWidth());
     }
     layout.endLayout();
-    return {std::ceil(maxW), std::ceil(y)};
+    return {ceil(maxW), ceil(y)};
 }
 
 QString footerText(const QModelIndex& idx) {

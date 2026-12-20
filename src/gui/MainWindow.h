@@ -1,9 +1,12 @@
 // MainWindow.h
 #pragma once
 
+#include <iostream>
 #include "app/MessengerApp.h"
 
 #include <QMainWindow>
+
+using namespace std;
 
 class QAction;
 class QComboBox;

@@ -4,7 +4,10 @@
 // live log of every data-structure operation with its cost.
 #pragma once
 
+#include <iostream>
 #include <QWidget>
+
+using namespace std;
 
 class QLabel;
 class QListWidget;

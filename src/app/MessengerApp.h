@@ -4,6 +4,7 @@
 // the ChatServer. The GUI only calls methods here and listens to signals.
 #pragma once
 
+#include <iostream>
 #include "core/ChatStore.h"
 #include "core/Reports.h"
 #include "core/Stack.h"
@@ -14,6 +15,8 @@
 #include <QObject>
 #include <QStringList>
 #include <QTimer>
+
+using namespace std;
 
 namespace mcs {
 
@@ -83,7 +86,7 @@ public:
     // ---- DSA inspector ----
     QStringList undoStackLines() const;
     QStringList operationLog() const { return opLog_; }
-    std::size_t undoCapacity() const { return undo_.capacity(); }
+    size_t undoCapacity() const { return undo_.capacity(); }
 
 signals:
     void loginSucceeded();

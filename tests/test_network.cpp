@@ -2,6 +2,7 @@
 // talking over TCP on localhost. Covers login, messaging, ownership checks,
 // receipts, edit/delete/undo, persistence, reconnect and offline cache.
 
+#include <iostream>
 #include "app/MessengerApp.h"
 #include "net/ChatServer.h"
 #include "net/NetworkHandler.h"
@@ -167,3 +168,5 @@ private slots:
 
 QTEST_GUILESS_MAIN(NetworkTest)
 #include "test_network.moc"
+
+using namespace std;

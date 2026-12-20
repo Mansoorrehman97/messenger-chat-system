@@ -1,21 +1,24 @@
+#include <iostream>
 #include "ChatStore.h"
+
+using namespace std;
 
 namespace mcs {
 
-Conversation* ChatStore::find(const std::string& a, const std::string& b) const {
-    const std::string key = Conversation::makeKey(a, b);
+Conversation* ChatStore::find(const string& a, const string& b) const {
+    const string key = Conversation::makeKey(a, b);
     long i = linearSearch(convs_, [&](Conversation* c) { return c->key() == key; });
-    return i < 0 ? nullptr : convs_[static_cast<std::size_t>(i)];
+    return i < 0 ? nullptr : convs_[static_cast<size_t>(i)];
 }
 
-Conversation& ChatStore::getOrCreate(const std::string& a, const std::string& b) {
+Conversation& ChatStore::getOrCreate(const string& a, const string& b) {
     if (Conversation* c = find(a, b)) return *c;
     Conversation* c = new Conversation(a, b);
     convs_.push(c);
     return *c;
 }
 
-Message* ChatStore::findMessage(std::uint64_t id, Conversation** where) const {
+Message* ChatStore::findMessage(uint64_t id, Conversation** where) const {
     for (Conversation* c : convs_) {
         if (Message* m = c->find(id)) {
             if (where) *where = c;
@@ -29,30 +32,30 @@ bool ChatStore::addMessage(MessagePtr m) {
     if (!m) return false;
     noteId(m->id());
     Conversation& c = getOrCreate(m->sender(), m->recipient());
-    return c.add(std::move(m)) != nullptr;
+    return c.add(move(m)) != nullptr;
 }
 
-MessagePtr ChatStore::removeMessage(std::uint64_t id) {
+MessagePtr ChatStore::removeMessage(uint64_t id) {
     Conversation* c = nullptr;
     if (!findMessage(id, &c)) return nullptr;
     return c->remove(id);
 }
 
-DynamicArray<Conversation*> ChatStore::conversationsFor(const std::string& user) const {
+DynamicArray<Conversation*> ChatStore::conversationsFor(const string& user) const {
     DynamicArray<Conversation*> out;
     for (Conversation* c : convs_)
         if (c->includes(user)) out.push(c);
     return out;
 }
 
-std::size_t ChatStore::totalMessages() const {
-    std::size_t n = 0;
+size_t ChatStore::totalMessages() const {
+    size_t n = 0;
     for (Conversation* c : convs_) n += c->size();
     return n;
 }
 
 AlgoStats ChatStore::sortConversations(DynamicArray<Conversation*>& arr, ConversationSort by,
-                                       const std::string& me) {
+                                       const string& me) {
     switch (by) {
     case ConversationSort::LatestActivity:
         // Newest first; ties broken by name so the order is stable and predictable.
@@ -71,7 +74,7 @@ AlgoStats ChatStore::sortConversations(DynamicArray<Conversation*>& arr, Convers
     return {};
 }
 
-DynamicArray<SearchHit> ChatStore::searchAll(const std::string& user, const std::string& query,
+DynamicArray<SearchHit> ChatStore::searchAll(const string& user, const string& query,
                                              SearchField field, AlgoStats* stats) const {
     DynamicArray<SearchHit> out;
     for (Conversation* c : convs_) {

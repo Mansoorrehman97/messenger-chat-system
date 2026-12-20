@@ -1,36 +1,39 @@
+#include <iostream>
 #include "Message.h"
 
 #include <chrono>
 #include <ctime>
 
+using namespace std;
+
 namespace mcs {
 
-Message::Message(std::uint64_t id, std::string sender, std::string recipient,
-                 std::string content, std::int64_t timestampMs)
-    : id_(id), sender_(std::move(sender)), recipient_(std::move(recipient)),
-      content_(std::move(content)), timestamp_(timestampMs) {}
+Message::Message(uint64_t id, string sender, string recipient,
+                 string content, int64_t timestampMs)
+    : id_(id), sender_(move(sender)), recipient_(move(recipient)),
+      content_(move(content)), timestamp_(timestampMs) {}
 
-std::string Message::trim(const std::string& s) {
+string Message::trim(const string& s) {
     const char* ws = " \t\r\n\f\v";
-    std::size_t b = s.find_first_not_of(ws);
-    if (b == std::string::npos) return {};
-    std::size_t e = s.find_last_not_of(ws);
+    size_t b = s.find_first_not_of(ws);
+    if (b == string::npos) return {};
+    size_t e = s.find_last_not_of(ws);
     return s.substr(b, e - b + 1);
 }
 
-bool Message::validateContent(const std::string& text, std::string* error) {
+bool Message::validateContent(const string& text, string* error) {
     if (trim(text).empty()) {
         if (error) *error = "Message cannot be empty.";
         return false;
     }
     if (text.size() > kMaxLength) {
-        if (error) *error = "Message is too long (max " + std::to_string(kMaxLength) + " characters).";
+        if (error) *error = "Message is too long (max " + to_string(kMaxLength) + " characters).";
         return false;
     }
     return true;
 }
 
-bool Message::setContent(const std::string& text, std::int64_t editTimeMs, std::string* error) {
+bool Message::setContent(const string& text, int64_t editTimeMs, string* error) {
     if (!editable()) {
         if (error) *error = "This message cannot be edited.";
         return false;
@@ -41,49 +44,49 @@ bool Message::setContent(const std::string& text, std::int64_t editTimeMs, std::
     return true;
 }
 
-std::string Message::timeLabel() const { return formatTime(timestamp_); }
+string Message::timeLabel() const { return formatTime(timestamp_); }
 
-std::string TextMessage::display() const {
-    std::string s = "[" + timeLabel() + "] " + sender() + ": " + content();
+string TextMessage::display() const {
+    string s = "[" + timeLabel() + "] " + sender() + ": " + content();
     if (isEdited()) s += "  (edited)";
     return s;
 }
 
-std::unique_ptr<Message> TextMessage::clone() const {
-    return std::make_unique<TextMessage>(*this);
+unique_ptr<Message> TextMessage::clone() const {
+    return make_unique<TextMessage>(*this);
 }
 
-std::string SystemMessage::display() const {
+string SystemMessage::display() const {
     return "-- " + content() + " (" + timeLabel() + ") --";
 }
 
-std::unique_ptr<Message> SystemMessage::clone() const {
-    return std::make_unique<SystemMessage>(*this);
+unique_ptr<Message> SystemMessage::clone() const {
+    return make_unique<SystemMessage>(*this);
 }
 
-MessagePtr makeMessage(MessageKind kind, std::uint64_t id, const std::string& sender,
-                       const std::string& recipient, const std::string& content,
-                       std::int64_t timestampMs) {
+MessagePtr makeMessage(MessageKind kind, uint64_t id, const string& sender,
+                       const string& recipient, const string& content,
+                       int64_t timestampMs) {
     if (kind == MessageKind::System)
-        return std::make_unique<SystemMessage>(id, sender, recipient, content, timestampMs);
-    return std::make_unique<TextMessage>(id, sender, recipient, content, timestampMs);
+        return make_unique<SystemMessage>(id, sender, recipient, content, timestampMs);
+    return make_unique<TextMessage>(id, sender, recipient, content, timestampMs);
 }
 
-std::int64_t nowMs() {
-    using namespace std::chrono;
+int64_t nowMs() {
+    using namespace chrono;
     return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
 }
 
-std::string formatTime(std::int64_t ms, const char* fmt) {
-    std::time_t t = static_cast<std::time_t>(ms / 1000);
-    std::tm tmv{};
+string formatTime(int64_t ms, const char* fmt) {
+    time_t t = static_cast<time_t>(ms / 1000);
+    tm tmv{};
 #ifdef _WIN32
     localtime_s(&tmv, &t);
 #else
     localtime_r(&t, &tmv);
 #endif
     char buf[64];
-    std::strftime(buf, sizeof buf, fmt, &tmv);
+    strftime(buf, sizeof buf, fmt, &tmv);
     return buf;
 }
 

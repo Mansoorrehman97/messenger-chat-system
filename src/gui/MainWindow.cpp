@@ -1,3 +1,4 @@
+#include <iostream>
 #include "MainWindow.h"
 
 #include "ChatDelegates.h"
@@ -33,6 +34,8 @@
 #include <QTimer>
 #include <QVBoxLayout>
 
+using namespace std;
+
 namespace mcs {
 
 // Small round avatar with initials.
@@ -57,7 +60,7 @@ private:
 };
 
 namespace {
-QString shortTime(std::int64_t ms) {
+QString shortTime(int64_t ms) {
     if (!ms) return {};
     const QDateTime t = QDateTime::fromMSecsSinceEpoch(ms);
     const QDate today = QDate::currentDate();
@@ -67,7 +70,7 @@ QString shortTime(std::int64_t ms) {
     return t.toString("d MMM yyyy");
 }
 
-QString dayLabel(std::int64_t ms) {
+QString dayLabel(int64_t ms) {
     const QDate d = QDateTime::fromMSecsSinceEpoch(ms).date();
     const QDate today = QDate::currentDate();
     if (d == today) return "Today";
@@ -75,7 +78,7 @@ QString dayLabel(std::int64_t ms) {
     return d.toString("dddd, d MMMM yyyy");
 }
 
-QString q(const std::string& s) { return QString::fromStdString(s); }
+QString q(const string& s) { return QString::fromStdString(s); }
 } // namespace
 
 MainWindow::MainWindow(MessengerApp* app, QWidget* parent) : QMainWindow(parent), app_(app) {
@@ -418,7 +421,7 @@ void MainWindow::refreshConversations() {
     const QStringList peers = app_->sortedPeers(static_cast<ConversationSort>(sortCombo_->currentIndex()));
     syncingSelection_ = true;
     convModel_->clear();
-    const std::string me = app_->me().toStdString();
+    const string me = app_->me().toStdString();
     int selectRow = -1;
     for (const QString& peer : peers) {
         const MessengerApp::Contact c = app_->contact(peer);
@@ -470,7 +473,7 @@ void MainWindow::refreshChat(quint64 focusId) {
 
     chatModel_->clear();
     rowOf_.clear();
-    const std::string me = app_->me().toStdString();
+    const string me = app_->me().toStdString();
     bool focusIsMine = false;
     if (conv) {
         QString lastDay;
@@ -699,8 +702,8 @@ void MainWindow::runSearch() {
     const DynamicArray<SearchHit> hits =
         app_->search(effective, bySender ? SearchField::Sender : SearchField::Keyword, scopePeer);
 
-    const std::string me = app_->me().toStdString();
-    for (std::size_t i = hits.size(); i-- > 0;) {  // newest first
+    const string me = app_->me().toStdString();
+    for (size_t i = hits.size(); i-- > 0;) {  // newest first
         const Message& m = *hits[i].message;
         const QString peer = q(hits[i].conversation->other(me));
         QString snippet = q(m.content()).replace('\n', ' ');
@@ -828,7 +831,7 @@ bool MainWindow::eventFilter(QObject* obj, QEvent* e) {
         if (ke->key() == Qt::Key_Up && composer_->text().isEmpty() && !editingId_) {
             // Edit my most recent message: walk the list backwards from the tail.
             if (Conversation* c = app_->conversationWith(activePeer_)) {
-                const std::string me = app_->me().toStdString();
+                const string me = app_->me().toStdString();
                 for (Node<MessagePtr>* n = c->messages().tail(); n; n = n->prev) {
                     if (n->data->isOwnedBy(me)) {
                         if (rowOf_.contains(n->data->id()))
